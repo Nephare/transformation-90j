@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<title>Transformation 90 Jours : Sans Impact</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-alt: #273549;
+    --primary: #10b981;
+    --accent: #38bdf8;
+    --warn: #f59e0b;
+    --yt: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding-bottom: 84px;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  header {
+    padding: 16px 20px;
+    background: rgba(15, 23, 42, 0.95);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .sound-toggle {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sound-toggle.muted { color: var(--muted); opacity: 0.7; }
+  .badge {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--primary);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .view { display: none; padding: 16px; }
+  .view.active { display: block; }
+
+  nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-width: 680px;
+    margin: 0 auto;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 30;
+  }
+  nav button {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--muted);
+    padding: 11px 4px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+  nav button.active { color: var(--primary); }
+  nav button svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
+  .pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .pill.active { background: var(--primary); color: #052e16; border-color: var(--primary); }
+
+  .video-box {
+    background: #0b1120;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin: 14px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .equip-tag {
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    display: inline-block;
+  }
+  .yt-btn {
+    background: var(--yt);
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 700;
+    padding: 10px 16px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .yt-btn:active { transform: scale(0.97); }
+
+  .ex-title { font-size: 1.25rem; font-weight: 700; margin-top: 6px; }
+  .ex-target { font-size: 1.05rem; color: var(--accent); font-weight: 700; margin: 4px 0; }
+  .ex-cue { font-size: 0.86rem; color: var(--muted); }
+
+  .sets-grid { display: flex; gap: 8px; margin: 14px 0; }
+  .set-dot {
+    flex: 1;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .set-dot.done { background: var(--primary); color: #052e16; border-color: var(--primary); }
+  .set-dot.current { border-color: var(--accent); color: var(--text); }
+
+  .timer-card {
+    background: #0b1120;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 12px;
+  }
+  .timer-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 4px 0 12px 0;
+  }
+  .adjust-btn {
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .adjust-btn:active { transform: scale(0.95); }
+  .timer-display {
+    font-size: 2.5rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    color: var(--text);
+    min-width: 120px;
+  }
+  .timer-display.rest { color: var(--warn); }
+  .timer-controls { display: flex; gap: 8px; }
+  .btn-group { display: flex; gap: 10px; margin-top: 14px; }
+  .btn {
+    flex: 1;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #052e16; }
+  .btn-accent { background: var(--accent); color: #082f49; }
+  .btn-secondary { background: var(--card-alt); color: var(--text); border: 1px solid var(--border); }
+  .btn-warn { background: var(--warn); color: #451a03; }
+  .btn-sm { padding: 8px 12px; font-size: 0.82rem; border-radius: 8px; }
+  .btn-timer { padding: 11px 12px; font-size: 0.88rem; border-radius: 10px; }
+
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .day-cell {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .day-cell span { font-size: 0.62rem; color: var(--muted); font-weight: 500; }
+  .day-cell.checked { background: var(--primary); color: #052e16; border-color: var(--primary); }
+  .day-cell.checked span { color: #052e16; }
+
+  .test-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .test-col {
+    background: #0b1120;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .test-col label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .test-col input {
+    width: 100%;
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 7px 2px;
+  }
+  .test-col input:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .delta-badge {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+  }
+  .delta-badge.pos {
+    background: rgba(16, 185, 129, 0.18);
+    color: var(--primary);
+  }
+  .backup-status {
+    font-size: 0.78rem;
+    color: var(--primary);
+    font-weight: 600;
+    margin-top: 8px;
+    min-height: 18px;
+  }
+
+  .macro-bar { display: flex; gap: 8px; margin-top: 10px; }
+  .macro-box {
+    flex: 1;
+    background: var(--card-alt);
+    padding: 10px;
+    border-radius: 10px;
+    text-align: center;
+  }
+  .macro-box strong { display: block; font-size: 1.05rem; color: var(--primary); }
+  .macro-box small { font-size: 0.72rem; color: var(--muted); }
+  .meal-item { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
+  .meal-item:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+  .meal-head { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.92rem; }
+  .meal-desc { font-size: 0.84rem; color: var(--muted); margin-top: 3px; }
+  .footer-note { font-size: 0.72rem; color: var(--muted); text-align: center; padding: 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>90J Sans Impact</h1>
+  <div class="header-right">
+    <button class="sound-toggle" id="btn-sound" onclick="toggleSound()">Son ON</button>
+    <span class="badge" id="header-progress">Jour 0 / 90</span>
+  </div>
+</header>
+
+<section id="view-workout" class="view active">
+  <div class="pills" id="block-pills">
+    <button class="pill active" onclick="selectBlock(0)">Bloc 1 · J1-30</button>
+    <button class="pill" onclick="selectBlock(1)">Bloc 2 · J31-60</button>
+    <button class="pill" onclick="selectBlock(2)">Bloc 3 · J61-90</button>
+  </div>
+
+  <div class="pills" id="session-pills">
+    <button class="pill active" onclick="selectSession(0)">Séance A · Haut & Gainage</button>
+    <button class="pill" onclick="selectSession(1)">Séance B · Bas & Cardio</button>
+    <button class="pill" onclick="selectSession(2)">Séance C · Full Body</button>
+  </div>
+
+  <div class="card" id="player-card">
+    <div class="row-between">
+      <span style="font-size:0.8rem;color:var(--muted);font-weight:600;" id="ex-counter">Exercice 1 / 5</span>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-secondary btn-sm" onclick="prevExercise()">Prec</button>
+        <button class="btn btn-secondary btn-sm" onclick="nextExercise()">Suiv</button>
+      </div>
+    </div>
+
+    <div class="ex-title" id="ex-name">Elliptique Échauffement</div>
+    <div class="ex-target" id="ex-target">1 série x 08:00</div>
+    <div class="ex-cue" id="ex-cue">Résistance légère, genoux alignés, buste haut.</div>
+
+    <div class="video-box">
+      <div>
+        <span class="equip-tag" id="anim-equip">Elliptique</span>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:5px;">0 impact, poignets et dos protégés</div>
+      </div>
+      <a class="yt-btn" id="yt-link" href="https://www.youtube.com/results?search_query=elliptical+proper+form+short" target="_blank" rel="noopener noreferrer">
+        Vidéo démo
+      </a>
+    </div>
+
+    <div class="sets-grid" id="sets-grid"></div>
+
+    <div class="timer-card" id="timer-zone">
+      <div style="text-align:center;font-size:0.78rem;color:var(--muted);font-weight:600;" id="timer-label">TEMPS D'EFFORT · PRÊT</div>
+      <div class="timer-row">
+        <button class="adjust-btn" onclick="adjustTime(-15)">-15s</button>
+        <div class="timer-display" id="timer-display">08:00</div>
+        <button class="adjust-btn" onclick="adjustTime(15)">+15s</button>
+      </div>
+      <div class="timer-controls">
+        <button class="btn btn-accent btn-timer" id="btn-playpause" onclick="togglePlayPause()">Démarrer</button>
+        <button class="btn btn-secondary btn-timer" style="flex:0.6;" onclick="resetTimer()">Reset</button>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-primary" id="btn-complete" onclick="completeSet()">Valider Série</button>
+    </div>
+  </div>
+</section>
+
+<section id="view-tracker" class="view">
+  <div class="card">
+    <div class="row-between">
+      <div>
+        <div style="font-weight:700;font-size:1.05rem;">Progression 90 Jours</div>
+        <div style="font-size:0.82rem;color:var(--muted);">Appuyez sur un jour pour le valider</div>
+      </div>
+      <div style="font-size:1.3rem;font-weight:800;color:var(--primary);" id="pct-display">0%</div>
+    </div>
+    <div class="pills" style="margin-top:12px;margin-bottom:4px;">
+      <button class="pill active" onclick="renderCalendar(1, this)">Jours 1 à 30</button>
+      <button class="pill" onclick="renderCalendar(31, this)">Jours 31 à 60</button>
+      <button class="pill" onclick="renderCalendar(61, this)">Jours 61 à 90</button>
+    </div>
+    <div class="days-grid" id="days-grid"></div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:6px;">Structure Hebdomadaire</div>
+    <div style="font-size:0.84rem;color:var(--muted);">
+      • <strong>Lun / Mer / Ven :</strong> Séances A, B, C (45 min)<br>
+      • <strong>Mar / Jeu / Sam :</strong> Elliptique doux 25 à 35 min ou repos<br>
+      • <strong>Dimanche :</strong> Récupération complète
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700;font-size:0.98rem;">Sauvegarde et Transfert</div>
+    <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">
+      Enregistré dans IndexedDB sur ce téléphone. Téléchargez un fichier JSON de temps en temps pour garder une copie de secours.
+    </div>
+    <div class="btn-group" style="margin-top:10px;">
+      <button class="btn btn-secondary btn-sm" onclick="exportBackupFile()">Exporter JSON</button>
+      <button class="btn btn-secondary btn-sm" onclick="document.getElementById('import-file').click()">Importer JSON</button>
+      <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importBackupFile(this)">
+    </div>
+    <div class="backup-status" id="backup-status"></div>
+  </div>
+</section>
+
+<section id="view-tests" class="view">
+  <div class="card">
+    <div class="row-between">
+      <div>
+        <div style="font-weight:700;font-size:1.05rem;">Tests Repères (Benchmarks)</div>
+        <div style="font-size:0.8rem;color:var(--muted);">Saisie enregistrée automatiquement à chaque frappe</div>
+      </div>
+      <span class="badge" id="save-indicator">Enregistré</span>
+    </div>
+  </div>
+  <div id="tests-container"></div>
+</section>
+
+<section id="view-nutrition" class="view">
+  <div class="card">
+    <div class="row-between">
+      <span style="font-weight:700;font-size:1.05rem;">Plan Végétarien · ~2600 kcal</span>
+      <span class="badge">Sur-mesure</span>
+    </div>
+    <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">
+      Sans tofu, petits pois, courgette, aubergine, poireau, fenouil, chou cuit, gingembre ni coriandre.
+    </div>
+    <div class="macro-bar">
+      <div class="macro-box"><strong>~155 g</strong><small>Protéines</small></div>
+      <div class="macro-box"><strong>~310 g</strong><small>Glucides</small></div>
+      <div class="macro-box"><strong>~75 g</strong><small>Lipides</small></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="meal-item">
+      <div class="meal-head"><span>Petit-déjeuner</span><span style="color:var(--accent);">650 kcal</span></div>
+      <div class="meal-desc">250 g de Skyr nature + 80 g de flocons d'avoine + 1 banane + 20 g d'amandes ou noix + cannelle.</div>
+    </div>
+    <div class="meal-item">
+      <div class="meal-head"><span>Déjeuner</span><span style="color:var(--accent);">820 kcal</span></div>
+      <div class="meal-desc">80 g (sec) de protéines de soja texturées (PST) réhydratées au bouillon et sauce tomate + 100 g (sec) de riz basmati ou pâtes complètes + carottes et poivrons rôtis + 1 c.à.s d'huile d'olive.</div>
+    </div>
+    <div class="meal-item">
+      <div class="meal-head"><span>Collation</span><span style="color:var(--accent);">380 kcal</span></div>
+      <div class="meal-desc">200 g de Skyr + 2 tranches de pain complet + 20 g de beurre de cacahuète + 1 pomme.</div>
+    </div>
+    <div class="meal-item">
+      <div class="meal-head"><span>Dîner</span><span style="color:var(--accent);">750 kcal</span></div>
+      <div class="meal-desc">120 g (sec) de lentilles vertes ou corail + 3 œufs brouillés ou au plat + patate douce au four (200 g) + salade d'épinards frais, tomates, basilic et huile de colza.</div>
+    </div>
+  </div>
+</section>
+
+<div class="footer-note">
+  Usage informatif uniquement. Pour tout avis médical, consultez un professionnel.
+</div>
+
+<nav>
+  <button class="active" onclick="switchTab('workout', this)">
+    <svg viewBox="0 0 24 24"><path d="M6.5 6.5h11v11h-11z"/><path d="M3 10v4M21 10v4"/></svg>
+    Séance
+  </button>
+  <button onclick="switchTab('tracker', this)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>
+    90 Jours
+  </button>
+  <button onclick="switchTab('tests', this)">
+    <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+    Tests J1-90
+  </button>
+  <button onclick="switchTab('nutrition', this)">
+    <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/></svg>
+    Nutrition
+  </button>
+</nav>
+
+<script>
+const ytSearch = (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q + ' short tutorial')}`;
+
+const DBStore = {
+  dbPromise: null,
+  open() {
+    if (this.dbPromise) return this.dbPromise;
+    this.dbPromise = new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponible'));
+      const req = indexedDB.open('t90_sans_impact_db', 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains('kv')) {
+          req.result.createObjectStore('kv');
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return this.dbPromise;
+  },
+  async get(key, fallback) {
+    try {
+      const db = await this.open();
+      return await new Promise((resolve) => {
+        const tx = db.transaction('kv', 'readonly');
+        const req = tx.objectStore('kv').get(key);
+        req.onsuccess = () => resolve(req.result !== undefined ? req.result : fallback);
+        req.onerror = () => resolve(fallback);
+      });
+    } catch (e) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw !== null ? JSON.parse(raw) : fallback;
+      } catch (e2) {
+        return fallback;
+      }
+    }
+  },
+  async set(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (e) {}
+    try {
+      const db = await this.open();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('kv', 'readwrite');
+        const req = tx.objectStore('kv').put(value, key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+};
+
+const BENCHMARKS = [
+  {
+    id: "glute_iso",
+    title: "1. Pont Fessier Unilatéral (Iso)",
+    unit: "sec",
+    goal: "Objectif : 45s (J1) vers 105s (J90)",
+    desc: "Alternative sans impact à la chaise. Un talon au sol, bassin haut, tenez jusqu'à l'échec propre.",
+    yt: ytSearch("single leg glute bridge hold")
+  },
+  {
+    id: "pushups_max",
+    title: "2. Pompes sur Poignées (Max Reps)",
+    unit: "reps",
+    goal: "Objectif : 12 reps (J1) vers 25+ reps (J90)",
+    desc: "Poignets neutres sur les barres, corps gainé. Enchaînez le maximum de répétitions complètes sans pause.",
+    yt: ytSearch("push up bars proper form")
+  },
+  {
+    id: "plank_max",
+    title: "3. Gainage Hollow Avant-Bras",
+    unit: "sec",
+    goal: "Objectif : 45s (J1) vers 120s (J90)",
+    desc: "Bassin en rétroversion, fessiers et abdos contractés. Stoppez dès que le bas du dos creuse.",
+    yt: ytSearch("forearm hollow plank form")
+  },
+  {
+    id: "elliptical_5m",
+    title: "4. Elliptique 5 min (Résistance Fixe)",
+    unit: "km",
+    goal: "Objectif : +20% à +30% de distance",
+    desc: "Réglez une résistance fixe et notez la distance parcourue en 5 minutes exactement.",
+    yt: ytSearch("elliptical proper form")
+  }
+];
+
+const PROGRAM = [
+  [
+    [
+      { name: "Elliptique Échauffement", equip: "Elliptique", yt: ytSearch("elliptical proper form"), type: "time", sets: 1, duration: 480, rest: 45, cue: "Résistance légère, genoux alignés, buste haut." },
+      { name: "Pompes Poignées Neutres", equip: "Poignées", yt: ytSearch("push up bars proper form"), type: "reps", sets: 4, target: "10 à 12 reps", rest: 75, cue: "Poignets neutres dans l'axe, gainez fort sans creuser le bas du dos." },
+      { name: "Pike Push-Ups (Épaules)", equip: "Poignées", yt: ytSearch("pike push ups on push up bars"), type: "reps", sets: 3, target: "8 à 10 reps", rest: 75, cue: "Hanches hautes en V inversé, descendez la tête entre les poignées." },
+      { name: "Tractions Glissées au Sol (Dos)", equip: "Tapis", yt: ytSearch("floor pull back exercise bodyweight"), type: "reps", sets: 4, target: "10 à 12 reps", rest: 60, cue: "Allongé sur le ventre, tirez les coudes vers les côtes en serrant les omoplates." },
+      { name: "Gainage Avant-Bras (Hollow)", equip: "Tapis", yt: ytSearch("forearm hollow plank form"), type: "time", sets: 3, duration: 45, rest: 45, cue: "Zéro pression sur les poignets. Rétroversion du bassin." }
+    ],
+    [
+      { name: "Elliptique Résistance Modérée", equip: "Elliptique", yt: ytSearch("elliptical workout technique"), type: "time", sets: 1, duration: 600, rest: 60, cue: "Poussez sur les talons, zéro choc sur les genoux." },
+      { name: "Pont Fessier Bilateral (Tempo Lent)", equip: "Tapis", yt: ytSearch("glute bridge proper form"), type: "reps", sets: 4, target: "15 reps (pause 2s)", rest: 60, cue: "Poussez par les talons, côtes rentrées." },
+      { name: "Ischio-Jambiers Glissés au Sol", equip: "Tapis", yt: ytSearch("floor hamstring slides exercise"), type: "reps", sets: 3, target: "10 à 12 reps", rest: 60, cue: "Bassin levé, faites glisser les talons lentement puis ramenez." },
+      { name: "Dead Bug Contrôlé", equip: "Tapis", yt: ytSearch("dead bug exercise core form"), type: "reps", sets: 3, target: "12 reps / côté", rest: 45, cue: "Bas du dos collé au tapis en permanence." },
+      { name: "Elliptique Fractionné Doux", equip: "Elliptique", yt: ytSearch("elliptical HIIT intervals"), type: "time", sets: 4, duration: 90, rest: 60, cue: "90s cadence rapide + 60s récupération lente." }
+    ],
+    [
+      { name: "Elliptique Échauffement", equip: "Elliptique", yt: ytSearch("elliptical warmup"), type: "time", sets: 1, duration: 360, rest: 45, cue: "Montée progressive en température." },
+      { name: "Pompes Tempo 3-1-1", equip: "Poignées", yt: ytSearch("tempo push ups push up bars"), type: "reps", sets: 4, target: "8 à 10 reps", rest: 75, cue: "3 secondes à la descente, 1s en bas, remontée explosive." },
+      { name: "Superman Pull (Arrière Épaules)", equip: "Tapis", yt: ytSearch("superman lat pull floor exercise"), type: "reps", sets: 4, target: "12 à 15 reps", rest: 60, cue: "Poitrine décollée de 5 cm max, tirez les bras en W." },
+      { name: "Pont Fessier Papillon (Adducteurs)", equip: "Tapis", yt: ytSearch("butterfly glute bridge form"), type: "reps", sets: 3, target: "15 reps", rest: 60, cue: "Plantes de pieds jointes, genoux ouverts." },
+      { name: "Gainage Latéral sur Avant-Bras", equip: "Tapis", yt: ytSearch("forearm side plank form"), type: "time", sets: 3, duration: 35, rest: 45, cue: "35s par côté, alignement épaule-bassin-cheville." }
+    ]
+  ],
+  [
+    [
+      { name: "Elliptique Échauffement", equip: "Elliptique", yt: ytSearch("elliptical posture"), type: "time", sets: 1, duration: 420, rest: 45, cue: "Résistance moyenne dès la 3e minute." },
+      { name: "Pompes Poignées Prise Serrée", equip: "Poignées", yt: ytSearch("close grip push ups push up bars"), type: "reps", sets: 4, target: "10 à 14 reps", rest: 75, cue: "Coudes proches du buste." },
+      { name: "Pike Push-Ups Amplitude Max", equip: "Poignées", yt: ytSearch("deep pike push up parallettes"), type: "reps", sets: 4, target: "10 à 12 reps", rest: 75, cue: "Descendez sous le niveau des poignées." },
+      { name: "Rowing Isométrique & Tirage Sol", equip: "Tapis", yt: ytSearch("prone back extension row floor"), type: "reps", sets: 4, target: "12 reps (pause 3s)", rest: 60, cue: "Maintenez 3 secondes coudes tirés en arrière." },
+      { name: "Gainage Avant-Bras + Scie", equip: "Tapis", yt: ytSearch("body saw plank exercise"), type: "time", sets: 3, duration: 50, rest: 45, cue: "Reculez légèrement les épaules derrière les coudes." }
+    ],
+    [
+      { name: "Elliptique Côte (Résistance Haute)", equip: "Elliptique", yt: ytSearch("elliptical high resistance workout"), type: "time", sets: 1, duration: 720, rest: 60, cue: "Résistance élevée, poussée puissante." },
+      { name: "Pont Fessier Unilatéral (1 Jambe)", equip: "Tapis", yt: ytSearch("single leg glute bridge form"), type: "reps", sets: 4, target: "10 à 12 reps / jambe", rest: 60, cue: "Une jambe au sol, l'autre fléchie." },
+      { name: "Curl Ischio Unilatéral Glissé", equip: "Tapis", yt: ytSearch("single leg hamstring slide floor"), type: "reps", sets: 3, target: "8 à 10 reps / jambe", rest: 60, cue: "Descente lente sur 4 secondes." },
+      { name: "Dead Bug Jambes Tendues", equip: "Tapis", yt: ytSearch("straight leg dead bug exercise"), type: "reps", sets: 4, target: "10 reps / côté", rest: 45, cue: "Bras et jambes opposés sans décoller les lombaires." },
+      { name: "Elliptique Sprint Intervals", equip: "Elliptique", yt: ytSearch("elliptical sprint intervals"), type: "time", sets: 5, duration: 60, rest: 60, cue: "60s intensité haute + 60s calme." }
+    ],
+    [
+      { name: "Elliptique Échauffement", equip: "Elliptique", yt: ytSearch("elliptical warmup"), type: "time", sets: 1, duration: 360, rest: 45, cue: "Cadence fluide." },
+      { name: "Pompes Archer sur Poignées", equip: "Poignées", yt: ytSearch("archer push ups push up bars"), type: "reps", sets: 4, target: "6 à 8 reps / côté", rest: 75, cue: "Descendez vers une poignée en gardant l'autre bras tendu." },
+      { name: "Y-T-W au Sol (Haut du Dos)", equip: "Tapis", yt: ytSearch("prone YTW shoulder back exercise"), type: "reps", sets: 3, target: "10 cycles complets", rest: 60, cue: "Front sur une serviette, zéro tension cervicale." },
+      { name: "Frog Pumps (Fessiers Isolés)", equip: "Tapis", yt: ytSearch("frog pumps glutes exercise"), type: "reps", sets: 4, target: "20 reps", rest: 45, cue: "Pieds joints, contraction maximale en haut." },
+      { name: "Gainage Commando sur Avant-Bras", equip: "Tapis", yt: ytSearch("forearm plank leg lift form"), type: "time", sets: 3, duration: 50, rest: 45, cue: "Restez sur les avant-bras, décollez un pied en alternance." }
+    ]
+  ],
+  [
+    [
+      { name: "Elliptique Pyramide", equip: "Elliptique", yt: ytSearch("elliptical pyramid workout"), type: "time", sets: 1, duration: 480, rest: 45, cue: "Augmentez la résistance toutes les 2 minutes." },
+      { name: "Pompes Pseudo-Planche (Poignées)", equip: "Poignées", yt: ytSearch("pseudo planche push ups parallettes"), type: "reps", sets: 4, target: "8 à 12 reps", rest: 75, cue: "Épaules avancées devant les poignées." },
+      { name: "Pike Push-Ups Pieds Surélevés", equip: "Poignées", yt: ytSearch("elevated pike push ups push up bars"), type: "reps", sets: 4, target: "8 à 10 reps", rest: 75, cue: "Pieds sur un support bas pour charger les épaules." },
+      { name: "Tirage Dos Unilatéral au Sol", equip: "Tapis", yt: ytSearch("single arm floor lat pull bodyweight"), type: "reps", sets: 4, target: "12 reps / côté", rest: 60, cue: "Contraction volontaire du grand dorsal." },
+      { name: "Gainage RKC (Contraction Totale)", equip: "Tapis", yt: ytSearch("RKC plank proper form"), type: "time", sets: 4, duration: 30, rest: 45, cue: "Contractez fessiers, abdos et quadriceps à 100%." }
+    ],
+    [
+      { name: "Elliptique Endurance Haute", equip: "Elliptique", yt: ytSearch("elliptical endurance workout"), type: "time", sets: 1, duration: 900, rest: 60, cue: "15 min soutenues, résistance 65 à 75%." },
+      { name: "Pont Fessier Unilatéral + Pause 3s", equip: "Tapis", yt: ytSearch("single leg glute bridge hold"), type: "reps", sets: 4, target: "12 reps / jambe", rest: 60, cue: "Maintien isométrique de 3 secondes en haut." },
+      { name: "Ischio-Jambiers Tempo 4-1-1", equip: "Tapis", yt: ytSearch("eccentric hamstring floor slides"), type: "reps", sets: 4, target: "10 reps", rest: 60, cue: "Contrôle absolu de la descente." },
+      { name: "Hollow Body Hold (Banane)", equip: "Tapis", yt: ytSearch("hollow body hold progression"), type: "time", sets: 4, duration: 35, rest: 45, cue: "Lombaires plaquées au sol." },
+      { name: "Elliptique Tabata Sans Impact", equip: "Elliptique", yt: ytSearch("elliptical tabata workout"), type: "time", sets: 6, duration: 40, rest: 20, cue: "40s sprint maximal + 20s récupération." }
+    ],
+    [
+      { name: "Elliptique Échauffement", equip: "Elliptique", yt: ytSearch("elliptical warmup"), type: "time", sets: 1, duration: 360, rest: 45, cue: "Préparation articulaire." },
+      { name: "Pompes Déclinées sur Poignées", equip: "Poignées", yt: ytSearch("decline push ups on push up bars"), type: "reps", sets: 4, target: "10 à 14 reps", rest: 75, cue: "Pieds surélevés, poignets neutres." },
+      { name: "Pike Push-Ups + Maintien Bas 2s", equip: "Poignées", yt: ytSearch("paused pike push ups"), type: "reps", sets: 3, target: "8 à 10 reps", rest: 75, cue: "Stoppez 2 secondes en bas sans poser la tête." },
+      { name: "Pont Fessier + Abduction Iso", equip: "Tapis", yt: ytSearch("glute bridge abduction"), type: "reps", sets: 4, target: "15 reps", rest: 60, cue: "Poussez les genoux vers l'extérieur en haut." },
+      { name: "Gainage Latéral Dynamique", equip: "Tapis", yt: ytSearch("side plank hip dips forearm"), type: "reps", sets: 3, target: "12 reps / côté", rest: 45, cue: "Descendez puis remontez le bassin avec contrôle." }
+    ]
+  ]
+];
+
+let audioCtx = null;
+let state = {
+  block: 0,
+  session: 0,
+  exIndex: 0,
+  currentSet: 0,
+  isResting: false,
+  isRunning: false,
+  soundEnabled: true,
+  currentBaseDuration: 480,
+  secondsLeft: 480,
+  timerId: null,
+  completedDays: [],
+  testScores: {}
+};
+
+function initAudio() {
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (AudioContext) audioCtx = new AudioContext();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playBeep(type = 'end') {
+  if (!state.soundEnabled) return;
+  try {
+    initAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const freqs = type === 'tick' ? [880] : [660, 880, 1100];
+    freqs.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.25, now + idx * 0.16 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.14);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.16);
+      osc.stop(now + idx * 0.16 + 0.15);
+    });
+  } catch (e) {}
+}
+
+function toggleSound() {
+  state.soundEnabled = !state.soundEnabled;
+  const btn = document.getElementById('btn-sound');
+  btn.textContent = state.soundEnabled ? 'Son ON' : 'Son OFF';
+  btn.classList.toggle('muted', !state.soundEnabled);
+  if (state.soundEnabled) playBeep('tick');
+}
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60).toString().padStart(2, '0');
+  const s = (sec % 60).toString().padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function getCurrentEx() {
+  return PROGRAM[state.block][state.session][state.exIndex];
+}
+
+function stopTimer() {
+  clearInterval(state.timerId);
+  state.timerId = null;
+  state.isRunning = false;
+}
+
+function updateTimerUI() {
+  const disp = document.getElementById('timer-display');
+  const label = document.getElementById('timer-label');
+  const btn = document.getElementById('btn-playpause');
+  disp.textContent = formatTime(state.secondsLeft);
+  disp.className = state.isResting ? 'timer-display rest' : 'timer-display';
+  const modeText = state.isResting ? "REPOS ENTRE SÉRIES" : "TEMPS D'EFFORT";
+  const statusText = state.isRunning ? "EN COURS" : (state.secondsLeft === state.currentBaseDuration ? "PRÊT" : "EN PAUSE");
+  label.textContent = `${modeText} · ${statusText}`;
+  if (state.isRunning) {
+    btn.className = 'btn btn-secondary btn-timer';
+    btn.textContent = 'Pause';
+  } else {
+    btn.className = 'btn btn-accent btn-timer';
+    btn.textContent = state.secondsLeft === state.currentBaseDuration ? 'Démarrer' : 'Reprendre';
+  }
+}
+
+function adjustTime(delta) {
+  state.secondsLeft = Math.max(5, state.secondsLeft + delta);
+  if (!state.isRunning) state.currentBaseDuration = state.secondsLeft;
+  updateTimerUI();
+}
+
+function startTimerInterval() {
+  initAudio();
+  clearInterval(state.timerId);
+  state.isRunning = true;
+  updateTimerUI();
+  state.timerId = setInterval(() => {
+    if (!state.isRunning) return;
+    if (state.secondsLeft > 0) {
+      state.secondsLeft--;
+      if (state.secondsLeft > 0 && state.secondsLeft <= 3) playBeep('tick');
+      document.getElementById('timer-display').textContent = formatTime(state.secondsLeft);
+    } else {
+      stopTimer();
+      playBeep('end');
+      if (state.isResting) finishRest();
+      else completeSet();
+    }
+  }, 1000);
+}
+
+function togglePlayPause() {
+  if (state.isRunning) {
+    stopTimer();
+    updateTimerUI();
+  } else {
+    if (state.secondsLeft === 0) state.secondsLeft = state.currentBaseDuration;
+    startTimerInterval();
+  }
+}
+
+function resetTimer() {
+  stopTimer();
+  state.secondsLeft = state.currentBaseDuration;
+  updateTimerUI();
+}
+
+function loadExercise() {
+  stopTimer();
+  const ex = getCurrentEx();
+  const list = PROGRAM[state.block][state.session];
+  state.currentSet = 0;
+  state.isResting = false;
+  document.getElementById('ex-counter').textContent = `Exercice ${state.exIndex + 1} / ${list.length}`;
+  document.getElementById('ex-name').textContent = ex.name;
+  document.getElementById('ex-cue').textContent = ex.cue;
+  document.getElementById('anim-equip').textContent = ex.equip;
+  document.getElementById('yt-link').href = ex.yt;
+  if (ex.type === 'time') {
+    document.getElementById('ex-target').textContent = `${ex.sets} série${ex.sets > 1 ? 's' : ''} x ${formatTime(ex.duration)}`;
+    state.currentBaseDuration = ex.duration;
+    state.secondsLeft = ex.duration;
+    document.getElementById('timer-zone').style.display = 'block';
+    updateTimerUI();
+  } else {
+    document.getElementById('ex-target').textContent = `${ex.sets} séries x ${ex.target}`;
+    document.getElementById('timer-zone').style.display = 'none';
+  }
+  renderSets();
+}
+
+function renderSets() {
+  const ex = getCurrentEx();
+  const grid = document.getElementById('sets-grid');
+  grid.innerHTML = '';
+  for (let i = 0; i < ex.sets; i++) {
+    const div = document.createElement('div');
+    div.className = 'set-dot' + (i < state.currentSet ? ' done' : (i === state.currentSet ? ' current' : ''));
+    div.textContent = i < state.currentSet ? 'OK' : `Série ${i + 1}`;
+    grid.appendChild(div);
+  }
+  const btn = document.getElementById('btn-complete');
+  if (state.isResting) {
+    btn.className = 'btn btn-warn';
+    btn.textContent = 'Passer le repos';
+  } else {
+    btn.className = 'btn btn-primary';
+    btn.textContent = state.currentSet >= ex.sets - 1 ? 'Terminer Exercice' : 'Valider Série';
+  }
+}
+
+function completeSet() {
+  stopTimer();
+  const ex = getCurrentEx();
+  if (state.isResting) return finishRest();
+  state.currentSet++;
+  if (state.currentSet >= ex.sets) return nextExercise();
+  state.isResting = true;
+  state.currentBaseDuration = ex.rest;
+  state.secondsLeft = ex.rest;
+  document.getElementById('timer-zone').style.display = 'block';
+  updateTimerUI();
+  renderSets();
+}
+
+function finishRest() {
+  stopTimer();
+  state.isResting = false;
+  const ex = getCurrentEx();
+  if (ex.type === 'time') {
+    state.currentBaseDuration = ex.duration;
+    state.secondsLeft = ex.duration;
+    document.getElementById('timer-zone').style.display = 'block';
+    updateTimerUI();
+  } else {
+    document.getElementById('timer-zone').style.display = 'none';
+  }
+  renderSets();
+}
+
+function nextExercise() {
+  stopTimer();
+  const list = PROGRAM[state.block][state.session];
+  if (state.exIndex < list.length - 1) {
+    state.exIndex++;
+    loadExercise();
+  } else {
+    alert("Séance terminée. Pensez à cocher votre journée dans l'onglet 90 Jours.");
+    state.exIndex = 0;
+    loadExercise();
+  }
+}
+
+function prevExercise() {
+  stopTimer();
+  if (state.exIndex > 0) {
+    state.exIndex--;
+    loadExercise();
+  }
+}
+
+function selectBlock(idx) {
+  state.block = idx;
+  state.exIndex = 0;
+  document.querySelectorAll('#block-pills .pill').forEach((p, i) => p.classList.toggle('active', i === idx));
+  loadExercise();
+}
+
+function selectSession(idx) {
+  state.session = idx;
+  state.exIndex = 0;
+  document.querySelectorAll('#session-pills .pill').forEach((p, i) => p.classList.toggle('active', i === idx));
+  loadExercise();
+}
+
+function switchTab(viewName, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(`view-${viewName}`).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function renderCalendar(startDay, btn) {
+  if (btn) {
+    btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const grid = document.getElementById('days-grid');
+  grid.innerHTML = '';
+  const labels = ['A', 'Cardio', 'B', 'Cardio', 'C', 'Doux', 'Repos'];
+  for (let d = startDay; d < startDay + 30; d++) {
+    const cell = document.createElement('div');
+    const isChecked = state.completedDays.includes(d);
+    cell.className = 'day-cell' + (isChecked ? ' checked' : '');
+    cell.innerHTML = `J${d}<span>${labels[(d - 1) % 7]}</span>`;
+    cell.onclick = () => toggleDay(d, startDay);
+    grid.appendChild(cell);
+  }
+  updateProgressHeader();
+}
+
+async function toggleDay(day, currentStart) {
+  const idx = state.completedDays.indexOf(day);
+  if (idx > -1) state.completedDays.splice(idx, 1);
+  else state.completedDays.push(day);
+  await DBStore.set('t90_days', state.completedDays);
+  renderCalendar(currentStart, null);
+}
+
+function updateProgressHeader() {
+  const count = state.completedDays.length;
+  const pct = Math.round((count / 90) * 100);
+  document.getElementById('header-progress').textContent = `Jour ${count} / 90`;
+  document.getElementById('pct-display').textContent = `${pct}%`;
+}
+
+async function saveTestScore(benchId, milestone, val) {
+  if (!state.testScores[benchId]) state.testScores[benchId] = {};
+  state.testScores[benchId][milestone] = val;
+  await DBStore.set('t90_tests', state.testScores);
+
+  const badge = document.getElementById(`delta-${benchId}`);
+  const bench = BENCHMARKS.find(b => b.id === benchId);
+  if (badge && bench) {
+    const delta = computeDelta(bench);
+    if (delta) {
+      badge.textContent = delta.text;
+      badge.className = `delta-badge ${delta.positive ? 'pos' : ''}`;
+    } else {
+      badge.textContent = bench.unit;
+      badge.className = 'delta-badge';
+    }
+  }
+
+  const ind = document.getElementById('save-indicator');
+  if (ind) {
+    ind.textContent = 'Sauvegardé';
+    clearTimeout(ind._t);
+    ind._t = setTimeout(() => { ind.textContent = 'Enregistré'; }, 1500);
+  }
+}
+
+function computeDelta(bench) {
+  const scores = state.testScores[bench.id] || {};
+  const v1 = parseFloat(String(scores.j1 || '').replace(',', '.'));
+  const latestStr = scores.j90 || scores.j60 || scores.j30 || '';
+  const vLast = parseFloat(String(latestStr).replace(',', '.'));
+  if (isNaN(v1) || isNaN(vLast) || v1 <= 0) return null;
+  const diff = +(vLast - v1).toFixed(2);
+  const pct = Math.round(((vLast - v1) / v1) * 100);
+  const sign = diff >= 0 ? '+' : '';
+  return { text: `${sign}${diff} ${bench.unit} (${sign}${pct}%)`, positive: diff >= 0 };
+}
+
+function renderTests() {
+  const container = document.getElementById('tests-container');
+  container.innerHTML = '';
+  const milestones = [
+    { key: 'j1', label: 'Jour 1' },
+    { key: 'j30', label: 'Jour 30' },
+    { key: 'j60', label: 'Jour 60' },
+    { key: 'j90', label: 'Jour 90' }
+  ];
+
+  BENCHMARKS.forEach(bench => {
+    const scores = state.testScores[bench.id] || {};
+    const delta = computeDelta(bench);
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const colsHtml = milestones.map(m => `
+      <div class="test-col">
+        <label>${m.label}</label>
+        <input type="text" inputmode="decimal" placeholder="-"
+          value="${scores[m.key] || ''}"
+          oninput="saveTestScore('${bench.id}', '${m.key}', this.value)"
+          onchange="saveTestScore('${bench.id}', '${m.key}', this.value)">
+      </div>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="row-between">
+        <div style="font-weight:700;font-size:0.98rem;">${bench.title}</div>
+        <span id="delta-${bench.id}" class="delta-badge ${delta && delta.positive ? 'pos' : ''}">${delta ? delta.text : bench.unit}</span>
+      </div>
+      <div style="font-size:0.78rem;color:var(--primary);font-weight:600;margin-top:3px;">${bench.goal}</div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-top:4px;">${bench.desc}</div>
+      <div class="test-grid">${colsHtml}</div>
+      <div style="margin-top:10px;text-align:right;">
+        <a href="${bench.yt}" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem;color:var(--accent);text-decoration:none;font-weight:600;">Voir vidéo démo</a>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function exportBackupFile() {
+  const payload = JSON.stringify(
+    { days: state.completedDays, tests: state.testScores, exportedAt: new Date().toISOString() },
+    null,
+    2
+  );
+  const blob = new Blob([payload], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `t90-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  document.getElementById('backup-status').textContent = 'Fichier JSON téléchargé.';
+}
+
+function importBackupFile(inputEl) {
+  const file = inputEl.files && inputEl.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const parsed = JSON.parse(String(reader.result));
+      if (Array.isArray(parsed.days)) {
+        state.completedDays = parsed.days;
+        await DBStore.set('t90_days', state.completedDays);
+      }
+      if (parsed.tests && typeof parsed.tests === 'object') {
+        state.testScores = parsed.tests;
+        await DBStore.set('t90_tests', state.testScores);
+      }
+      renderCalendar(1, null);
+      renderTests();
+      document.getElementById('backup-status').textContent = 'Sauvegarde restaurée.';
+    } catch (e) {
+      alert('Fichier JSON invalide.');
+    }
+    inputEl.value = '';
+  };
+  reader.readAsText(file);
+}
+
+async function initApp() {
+  if (navigator.storage && navigator.storage.persist) {
+    try { await navigator.storage.persist(); } catch (e) {}
+  }
+  state.completedDays = await DBStore.get('t90_days', []);
+  state.testScores = await DBStore.get('t90_tests', {});
+  loadExercise();
+  renderCalendar(1, null);
+  renderTests();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+}
+
+initApp();
+</script>
+</body>
+</html>
