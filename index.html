@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <link rel="manifest" href="manifest.json">
-<title>Transformation 90 Jours : Sans Impact</title>
+<title>Transformation 90 Jours : Haltères & Élastiques</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -338,6 +338,67 @@
     margin-left: 6px;
   }
 
+  /* Calculateur et recherche API nutrition */
+  .progress-wrap { background: #0b1120; border: 1px solid var(--border); border-radius: 999px; height: 14px; overflow: hidden; margin-top: 10px; }
+  .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s ease, background 0.2s ease; }
+  .progress-fill.warn { background: var(--warn); }
+  .progress-fill.over { background: var(--yt); }
+  .api-search-row { display: flex; gap: 8px; margin-top: 12px; }
+  .api-search-row input {
+    flex: 1;
+    background: #0b1120;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-size: 0.88rem;
+  }
+  .api-results { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .api-result-item {
+    background: #0b1120;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .api-result-item:active { border-color: var(--primary); }
+  .calc-grid { display: grid; grid-template-columns: 1.5fr 0.65fr 0.9fr auto; gap: 8px; margin-top: 10px; }
+  .calc-grid select, .calc-grid input {
+    background: #0b1120;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 9px 10px;
+    font-size: 0.86rem;
+    width: 100%;
+  }
+  .draft-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .draft-row {
+    background: #0b1120;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+  }
+  .manual-food-box {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    background: #0b1120;
+    border: 1px dashed var(--border);
+    display: none;
+  }
+  .manual-food-box.open { display: block; }
+  @media (max-width: 540px) { .calc-grid { grid-template-columns: 1fr 1fr; } }
+
   /* Modales d'édition */
   .modal-backdrop {
     display: none;
@@ -388,7 +449,7 @@
 <body>
 
 <header>
-  <h1>90J Sans Impact</h1>
+  <h1>90J Haltères & Élastiques</h1>
   <div class="header-right">
     <button class="sound-toggle" id="btn-sound" onclick="toggleSound()">Son ON</button>
     <button class="sound-toggle" onclick="playResumeAlert()">Test reprise</button>
@@ -404,9 +465,9 @@
   </div>
 
   <div class="pills" id="session-pills">
-    <button class="pill active" onclick="selectSession(0)">Séance A · Haut & Gainage</button>
+    <button class="pill active" onclick="selectSession(0)">Séance A · Haut (Poussée / Tirage)</button>
     <button class="pill" onclick="selectSession(1)">Séance B · Bas & Cardio</button>
-    <button class="pill" onclick="selectSession(2)">Séance C · Full Body</button>
+    <button class="pill" onclick="selectSession(2)">Séance C · Full Body & Core</button>
   </div>
 
   <div class="card" id="player-card">
@@ -430,7 +491,7 @@
       <div>
         <span class="equip-tag" id="anim-equip">Elliptique</span>
         <span class="muscle-tag" id="anim-muscle">Cardio</span>
-        <div style="font-size:0.75rem;color:var(--muted);margin-top:5px;">0 impact, poignets et dos protégés</div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:5px;">Charges externes (haltères 8/15 kg & élastiques), sans banc</div>
       </div>
       <a class="yt-btn" id="yt-link" href="https://www.youtube.com/results?search_query=elliptical+proper+form+short" target="_blank" rel="noopener noreferrer">
         Vidéo démo
@@ -478,7 +539,7 @@
   <div class="card">
     <div style="font-weight:700;margin-bottom:6px;">Structure Hebdomadaire</div>
     <div style="font-size:0.84rem;color:var(--muted);">
-      • <strong>Lun / Mer / Ven :</strong> Séances A, B, C (45 min)<br>
+      • <strong>Lun / Mer / Ven :</strong> Séances A, B, C (haltères 8/15 kg + élastiques)<br>
       • <strong>Mar / Jeu / Sam :</strong> Elliptique doux 25 à 35 min ou repos<br>
       • <strong>Dimanche :</strong> Récupération complète
     </div>
@@ -487,7 +548,7 @@
   <div class="card">
     <div style="font-weight:700;font-size:0.98rem;">Sauvegarde et Transfert</div>
     <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">
-      Sauvegarde auto dans IndexedDB (jours, scores, exercices et titres de benchmarks).
+      Sauvegarde auto dans IndexedDB (jours, scores, exercices, benchmarks, aliments et suivi calorique).
     </div>
     <div class="btn-group" style="margin-top:10px;">
       <button class="btn btn-secondary btn-sm" onclick="exportBackupFile()">Exporter JSON</button>
@@ -504,7 +565,7 @@
     <div class="row-between">
       <div>
         <div style="font-weight:700;font-size:1.05rem;">Tests Repères (Benchmarks)</div>
-        <div style="font-size:0.8rem;color:var(--muted);">Titres et scores enregistrés automatiquement</div>
+        <div style="font-size:0.8rem;color:var(--muted);">Adaptés haltères 8/15 kg, élastiques et elliptique</div>
       </div>
       <div style="display:flex;gap:6px;">
         <button class="btn btn-secondary btn-sm" onclick="resetBenchmarkDefaults()">Reset titres</button>
@@ -516,6 +577,86 @@
 </section>
 
 <section id="view-nutrition" class="view">
+  <div class="card" id="calorie-tracker-card">
+    <div class="row-between">
+      <div>
+        <div style="font-weight:700;font-size:1.05rem;">Calculateur & Suivi Calorique</div>
+        <div style="font-size:0.78rem;color:var(--muted);" id="kcal-summary">0 / 2600 kcal · Reste 2600 kcal</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <label for="daily-goal-input" style="font-size:0.76rem;color:var(--muted);">Objectif</label>
+        <input id="daily-goal-input" type="number" min="800" max="6000" step="50" value="2600"
+          style="width:82px;background:#0b1120;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:5px 8px;font-weight:700;"
+          onchange="updateDailyGoal(this.value)">
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-fill" id="kcal-progress-bar"></div>
+    </div>
+
+    <div class="api-search-row">
+      <input type="text" id="smart-food-query" placeholder="Code-barres ou mot-clé (ex. lait matin léger)"
+        onkeydown="if(event.key==='Enter') runSmartFoodSearch()">
+      <button class="btn btn-accent btn-sm" onclick="runSmartFoodSearch()">Rechercher</button>
+      <button class="btn btn-secondary btn-sm" onclick="toggleManualFoodBox()">+ Manuel</button>
+    </div>
+    <div style="font-size:0.75rem;color:var(--muted);margin-top:5px;" id="api-search-status">
+      Recherche en ligne (Open Food Facts) ou base locale enregistrée.
+    </div>
+    <div class="api-results" id="api-search-results"></div>
+
+    <div class="manual-food-box" id="manual-food-box">
+      <div style="font-size:0.8rem;font-weight:700;margin-bottom:6px;">Ajouter un aliment dans ma base locale</div>
+      <div class="field-row">
+        <input type="text" id="man-food-name" placeholder="Nom (ex. Pâte cacao cacahuètes)"
+          style="background:#1e293b;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px;font-size:0.84rem;">
+        <input type="number" id="man-food-kcal" placeholder="kcal pour 100 g / 100 ml" min="1" max="1000"
+          style="background:#1e293b;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px;font-size:0.84rem;">
+      </div>
+      <div class="btn-group" style="margin-top:8px;">
+        <button class="btn btn-primary btn-sm" onclick="saveManualFood()">Enregistrer & utiliser</button>
+        <button class="btn btn-secondary btn-sm" onclick="toggleManualFoodBox(false)">Fermer</button>
+      </div>
+    </div>
+
+    <div class="field-row" style="margin-top:12px;">
+      <div class="field" style="margin-top:0;">
+        <label>Moment du repas</label>
+        <select id="meal-slot-select">
+          <option value="Matin">Matin</option>
+          <option value="Midi">Midi</option>
+          <option value="Collation">Collation</option>
+          <option value="Soir">Soir</option>
+        </select>
+      </div>
+      <div class="field" style="margin-top:0;">
+        <label>Titre du repas (optionnel)</label>
+        <input type="text" id="meal-title-input" placeholder="Ex. Bol petit-déj">
+      </div>
+    </div>
+
+    <div class="calc-grid">
+      <select id="food-select" onchange="syncUnitToFood()"></select>
+      <input type="number" id="food-qty" min="0.1" step="0.5" value="25">
+      <select id="food-unit"></select>
+      <button class="btn btn-secondary btn-sm" onclick="addIngredientToDraft()">+ Ajouter</button>
+    </div>
+
+    <div style="font-size:0.78rem;color:var(--accent);margin-top:8px;" id="draft-preview">
+      Repas en cours : 0 kcal
+    </div>
+    <div class="draft-list" id="draft-list"></div>
+
+    <div class="btn-group" style="margin-top:10px;">
+      <button class="btn btn-primary btn-sm" onclick="saveMealToLog()">Enregistrer le repas</button>
+      <button class="btn btn-secondary btn-sm" onclick="clearDraft()">Vider brouillon</button>
+      <button class="btn btn-danger btn-sm" onclick="resetDailyMeals()">Reset journée</button>
+    </div>
+
+    <div class="draft-list" id="logged-meals-list" style="margin-top:12px;"></div>
+  </div>
+
   <div class="card">
     <div class="row-between">
       <span style="font-weight:700;font-size:1.05rem;">Plan Végétarien · ~2600 kcal</span>
@@ -588,11 +729,12 @@
     <div class="field">
       <label>Groupe musculaire</label>
       <select id="ed-muscle">
-        <option value="Fessiers">Fessiers</option>
-        <option value="Ischio-jambiers">Ischio-jambiers</option>
         <option value="Pectoraux & Triceps">Pectoraux & Triceps</option>
-        <option value="Épaules">Épaules</option>
         <option value="Dos">Dos</option>
+        <option value="Épaules">Épaules</option>
+        <option value="Fessiers & Jambes">Fessiers & Jambes</option>
+        <option value="Ischio-jambiers">Ischio-jambiers</option>
+        <option value="Bras (Biceps / Triceps)">Bras (Biceps / Triceps)</option>
         <option value="Gainage & Abdos">Gainage & Abdos</option>
         <option value="Cardio">Cardio</option>
       </select>
@@ -686,7 +828,7 @@ const DBStore = {
     if (this.dbPromise) return this.dbPromise;
     this.dbPromise = new Promise((resolve, reject) => {
       if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponible'));
-      const req = indexedDB.open('t90_sans_impact_db', 1);
+      const req = indexedDB.open('t90_halteres_elastiques_db', 1);
       req.onupgradeneeded = () => {
         if (!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv');
       };
@@ -726,145 +868,469 @@ const DBStore = {
   }
 };
 
-/* Banque d'alternatives : ~5+ exercices sans impact par groupe musculaire */
+/* Catalogue nutrition + recherche Open Food Facts avec repli multi-endpoints */
+const DEFAULT_FOOD_CATALOG = [
+  { id: 'lait_matin_leger', name: 'Lait matin léger', kcalPer100g: 46, unitGrams: { cl: 10, g: 1, ml: 1 }, defaultUnit: 'cl', defaultQty: 25 },
+  { id: 'flocons_avoine', name: "Flocons d'avoine", kcalPer100g: 370, unitGrams: { g: 1, cs: 10, cc: 4 }, defaultUnit: 'g', defaultQty: 60 },
+  { id: 'banane', name: 'Banane', kcalPer100g: 89, unitGrams: { unite: 120, g: 1 }, defaultUnit: 'unite', defaultQty: 1 },
+  { id: 'pate_cacao_cacahuete', name: 'Pâte à tartiner cacao & cacahuètes', kcalPer100g: 560, unitGrams: { cc_bombe: 12, cc: 6, cs: 18, g: 1 }, defaultUnit: 'cc_bombe', defaultQty: 1 },
+  { id: 'skyr', name: 'Skyr nature', kcalPer100g: 57, unitGrams: { g: 1, cs: 20 }, defaultUnit: 'g', defaultQty: 200 },
+  { id: 'oeuf', name: 'Œuf entier', kcalPer100g: 143, unitGrams: { unite: 60, g: 1 }, defaultUnit: 'unite', defaultQty: 2 },
+  { id: 'pain_complet', name: 'Pain complet', kcalPer100g: 247, unitGrams: { unite: 35, g: 1 }, defaultUnit: 'unite', defaultQty: 2 },
+  { id: 'riz_sec', name: 'Riz basmati (sec)', kcalPer100g: 350, unitGrams: { g: 1, cs: 15 }, defaultUnit: 'g', defaultQty: 80 },
+  { id: 'lentilles_sec', name: 'Lentilles (sèches)', kcalPer100g: 330, unitGrams: { g: 1, cs: 15 }, defaultUnit: 'g', defaultQty: 100 }
+];
+
+const UNIT_LABELS = { g: 'g', cl: 'cl', ml: 'ml', unite: 'unité', cc: 'c. à café', cc_bombe: 'c. à café bombée', cs: 'c. à soupe' };
+
+let customFoods = [];
+let lastSearchResults = [];
+let nutritionState = { dailyGoal: 2600, draft: [], meals: [] };
+
+function getAllFoods() {
+  return [...customFoods, ...DEFAULT_FOOD_CATALOG];
+}
+
+function normalizeOffProduct(p, fallbackLabel = '') {
+  const n = p.nutriments || {};
+  const kcal = Math.round(Number(n['energy-kcal_100g'] ?? n['energy-kcal_value'] ?? p['energy-kcal_100g'] ?? 0));
+  const code = String(p.code || '').replace(/\D/g, '');
+  const cats = Array.isArray(p.categories) ? p.categories.join(' ') : String(p.categories || '');
+  const isLiquid = /beverage|milk|drink|lait|boisson/i.test(cats);
+  const rawName = (p.product_name_fr || p.product_name || fallbackLabel || 'Produit').trim();
+  const brandRaw = Array.isArray(p.brands) ? p.brands[0] : String(p.brands || '').split(',')[0];
+  const brand = (brandRaw || '').trim();
+  const displayName = brand && !rawName.toLowerCase().includes(brand.toLowerCase())
+    ? `${rawName} (${brand})`
+    : rawName;
+  return {
+    id: code ? `off_${code}` : `off_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    barcode: code || null,
+    name: displayName,
+    ingredients: (p.ingredients_text_fr || p.ingredients_text || '').trim(),
+    kcalPer100g: kcal > 0 ? kcal : 0,
+    unitGrams: isLiquid ? { cl: 10, ml: 1, g: 1 } : { g: 1, unite: 100, cc_bombe: 12, cs: 15 },
+    defaultUnit: isLiquid ? 'cl' : 'g',
+    defaultQty: isLiquid ? 25 : 100,
+    source: 'OpenFoodFacts'
+  };
+}
+
+async function fetchJsonSafe(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const ct = res.headers.get('content-type') || '';
+  if (!ct.includes('application/json')) throw new Error('Réponse non JSON');
+  return res.json();
+}
+
+async function searchOffKeywordsWithFallback(raw) {
+  const q = encodeURIComponent(raw);
+  const urls = [
+    `https://search.openfoodfacts.org/search?q=${q}&page_size=8&fields=code,product_name,product_name_fr,brands,categories,ingredients_text_fr,ingredients_text,nutriments`,
+    `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${q}&search_simple=1&action=process&json=1&page_size=8`,
+    `https://fr.openfoodfacts.org/cgi/search.pl?search_terms=${q}&search_simple=1&action=process&json=1&page_size=8`
+  ];
+  let lastErr = null;
+  for (const url of urls) {
+    try {
+      const data = await fetchJsonSafe(url);
+      const list = Array.isArray(data?.products) ? data.products : (Array.isArray(data?.hits) ? data.hits : []);
+      const parsed = list
+        .filter((p) => p && (p.product_name || p.product_name_fr))
+        .map((p) => normalizeOffProduct(p, raw));
+      if (parsed.length) return parsed;
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error('Aucun endpoint disponible');
+}
+
+async function runSmartFoodSearch() {
+  const input = document.getElementById('smart-food-query');
+  const statusEl = document.getElementById('api-search-status');
+  const resultsEl = document.getElementById('api-search-results');
+  const raw = String(input.value || '').trim();
+  if (!raw) return;
+
+  const digits = raw.replace(/\D/g, '');
+  const isBarcode = /^\d{8,14}$/.test(digits) && raw.replace(/[\s-]/g, '') === digits;
+  const cacheKey = `off_smart_v3_${isBarcode ? 'bc_' + digits : 'q_' + raw.toLowerCase()}`;
+
+  statusEl.textContent = isBarcode ? `Recherche du code-barres ${digits}...` : `Recherche de "${raw}"...`;
+  resultsEl.innerHTML = '';
+
+  try {
+    let results = await DBStore.get(cacheKey, null);
+    if (!Array.isArray(results) || !results.length) {
+      results = [];
+      if (isBarcode) {
+        const urls = [
+          `https://world.openfoodfacts.org/api/v3/product/${digits}.json`,
+          `https://world.openfoodfacts.org/api/v2/product/${digits}.json`
+        ];
+        for (const url of urls) {
+          try {
+            const data = await fetchJsonSafe(url);
+            if (data && data.product) {
+              results = [normalizeOffProduct(data.product, digits)];
+              break;
+            }
+          } catch (e) {}
+        }
+      } else {
+        results = await searchOffKeywordsWithFallback(raw);
+      }
+      if (results.length) await DBStore.set(cacheKey, results);
+    }
+
+    lastSearchResults = results;
+    if (!lastSearchResults.length) {
+      statusEl.textContent = 'Aucun produit trouvé en ligne. Vous pouvez le créer avec "+ Manuel".';
+      toggleManualFoodBox(true, raw);
+      return;
+    }
+
+    statusEl.textContent = `${lastSearchResults.length} résultat(s) · Cliquez pour sélectionner et mémoriser :`;
+    resultsEl.innerHTML = lastSearchResults.map((item, idx) => {
+      const ingPreview = item.ingredients ? item.ingredients.slice(0, 95) + (item.ingredients.length > 95 ? '...' : '') : 'Ingrédients non renseignés';
+      return `
+        <div class="api-result-item" onclick="selectApiFood(${idx})">
+          <div>
+            <strong style="font-size:0.85rem;">${item.name}</strong>
+            <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">${ingPreview}</div>
+          </div>
+          <span class="badge" style="white-space:nowrap;">${item.kcalPer100g} kcal/100g</span>
+        </div>
+      `;
+    }).join('');
+  } catch (e) {
+    statusEl.textContent = `Recherche indisponible (${e?.message || 'serveur'}). Utilisez la base locale ou "+ Manuel".`;
+    toggleManualFoodBox(true, raw);
+  }
+}
+
+async function selectApiFood(idx) {
+  const item = lastSearchResults[idx];
+  if (!item) return;
+  const existingIdx = customFoods.findIndex(f => f.id === item.id || f.name.toLowerCase() === item.name.toLowerCase());
+  if (existingIdx >= 0) customFoods[existingIdx] = item;
+  else customFoods.unshift(item);
+
+  await DBStore.set('t90_custom_foods', customFoods);
+  populateFoodSelect(item.id);
+  document.getElementById('api-search-results').innerHTML = '';
+  document.getElementById('api-search-status').textContent = `"${item.name}" ajouté à votre liste (${item.kcalPer100g} kcal/100g). Ajustez la quantité ci-dessous.`;
+}
+
+function toggleManualFoodBox(forceState, prefillName = '') {
+  const box = document.getElementById('manual-food-box');
+  if (!box) return;
+  const next = typeof forceState === 'boolean' ? forceState : !box.classList.contains('open');
+  box.classList.toggle('open', next);
+  if (next && prefillName && !/^\d+$/.test(prefillName)) {
+    document.getElementById('man-food-name').value = prefillName;
+  }
+}
+
+async function saveManualFood() {
+  const name = document.getElementById('man-food-name').value.trim();
+  const kcal = Math.round(Number(document.getElementById('man-food-kcal').value));
+  if (!name || isNaN(kcal) || kcal <= 0) {
+    alert('Renseignez un nom et les kcal pour 100 g / 100 ml.');
+    return;
+  }
+  const newItem = {
+    id: `custom_${Date.now()}`,
+    name,
+    kcalPer100g: kcal,
+    unitGrams: { g: 1, cl: 10, unite: 100, cc_bombe: 12, cs: 15 },
+    defaultUnit: 'g',
+    defaultQty: 100,
+    source: 'Manuel'
+  };
+  customFoods.unshift(newItem);
+  await DBStore.set('t90_custom_foods', customFoods);
+  populateFoodSelect(newItem.id);
+  document.getElementById('man-food-name').value = '';
+  document.getElementById('man-food-kcal').value = '';
+  toggleManualFoodBox(false);
+  document.getElementById('api-search-status').textContent = `"${newItem.name}" mémorisé dans votre base locale.`;
+}
+
+function populateFoodSelect(selectedId = null) {
+  const sel = document.getElementById('food-select');
+  if (!sel) return;
+  const all = getAllFoods();
+  sel.innerHTML = all.map(f => `<option value="${f.id}">${f.name} (${f.kcalPer100g} kcal/100g)</option>`).join('');
+  if (selectedId && all.some(f => f.id === selectedId)) sel.value = selectedId;
+  syncUnitToFood();
+}
+
+function syncUnitToFood() {
+  const all = getAllFoods();
+  const food = all.find(f => f.id === document.getElementById('food-select').value) || all[0];
+  if (!food) return;
+  const unitSel = document.getElementById('food-unit');
+  unitSel.innerHTML = Object.keys(food.unitGrams).map(u => `<option value="${u}">${UNIT_LABELS[u] || u}</option>`).join('');
+  unitSel.value = food.defaultUnit || 'g';
+  document.getElementById('food-qty').value = food.defaultQty || 100;
+}
+
+function calcIngredientKcal(foodId, qty, unit) {
+  const food = getAllFoods().find(f => f.id === foodId);
+  if (!food) return 0;
+  const grams = (Number(qty) || 0) * (food.unitGrams[unit] || 1);
+  return Math.round((grams / 100) * food.kcalPer100g);
+}
+
+function addIngredientToDraft() {
+  const food = getAllFoods().find(f => f.id === document.getElementById('food-select').value);
+  const qty = parseFloat(document.getElementById('food-qty').value);
+  const unit = document.getElementById('food-unit').value;
+  if (!food || isNaN(qty) || qty <= 0) return;
+  nutritionState.draft.push({ id: food.id, name: food.name, qty, unit, kcal: calcIngredientKcal(food.id, qty, unit) });
+  renderNutritionTracker();
+}
+
+function clearDraft() { nutritionState.draft = []; renderNutritionTracker(); }
+
+async function saveMealToLog() {
+  if (!nutritionState.draft.length) return;
+  const totalKcal = nutritionState.draft.reduce((acc, item) => acc + item.kcal, 0);
+  const slot = document.getElementById('meal-slot-select').value;
+  const customTitle = document.getElementById('meal-title-input').value.trim();
+  nutritionState.meals.push({
+    id: Date.now(),
+    slot,
+    title: customTitle || `${slot} (${nutritionState.draft.map(i => i.name).slice(0, 2).join(', ')})`,
+    kcal: totalKcal,
+    items: [...nutritionState.draft]
+  });
+  nutritionState.draft = [];
+  document.getElementById('meal-title-input').value = '';
+  await DBStore.set('t90_nutrition_log', nutritionState);
+  renderNutritionTracker();
+}
+
+async function deleteLoggedMeal(id) {
+  nutritionState.meals = nutritionState.meals.filter(m => m.id !== id);
+  await DBStore.set('t90_nutrition_log', nutritionState);
+  renderNutritionTracker();
+}
+
+async function resetDailyMeals() {
+  nutritionState.meals = [];
+  await DBStore.set('t90_nutrition_log', nutritionState);
+  renderNutritionTracker();
+}
+
+async function updateDailyGoal(val) {
+  nutritionState.dailyGoal = Math.max(800, parseInt(val, 10) || 2600);
+  await DBStore.set('t90_nutrition_log', nutritionState);
+  renderNutritionTracker();
+}
+
+function renderNutritionTracker() {
+  const goalInput = document.getElementById('daily-goal-input');
+  if (!goalInput) return;
+  goalInput.value = nutritionState.dailyGoal;
+
+  const draftKcal = nutritionState.draft.reduce((a, b) => a + b.kcal, 0);
+  document.getElementById('draft-preview').textContent = `Repas en cours : ${draftKcal} kcal`;
+  document.getElementById('draft-list').innerHTML = nutritionState.draft.map((item, idx) => `
+    <div class="draft-row">
+      <span>${item.qty} ${UNIT_LABELS[item.unit] || item.unit} · ${item.name}</span>
+      <span><strong>${item.kcal} kcal</strong> <button class="btn btn-danger btn-sm" style="padding:3px 7px;" onclick="nutritionState.draft.splice(${idx},1);renderNutritionTracker();">x</button></span>
+    </div>
+  `).join('');
+
+  const consumed = nutritionState.meals.reduce((a, b) => a + b.kcal, 0);
+  const remaining = nutritionState.dailyGoal - consumed;
+  const pct = Math.min(100, Math.round((consumed / nutritionState.dailyGoal) * 100));
+  const bar = document.getElementById('kcal-progress-bar');
+  bar.style.width = `${pct}%`;
+  bar.className = 'progress-fill' + (consumed > nutritionState.dailyGoal ? ' over' : (pct >= 90 ? ' warn' : ''));
+  document.getElementById('kcal-summary').textContent = remaining >= 0
+    ? `${consumed} / ${nutritionState.dailyGoal} kcal · Reste ${remaining} kcal`
+    : `${consumed} / ${nutritionState.dailyGoal} kcal · Dépassé de ${Math.abs(remaining)} kcal`;
+
+  document.getElementById('logged-meals-list').innerHTML = nutritionState.meals.map(m => `
+    <div class="draft-row">
+      <div><strong>[${m.slot}] ${m.title}</strong><div style="font-size:0.74rem;color:var(--muted);">${m.items.map(i => `${i.qty} ${UNIT_LABELS[i.unit] || i.unit} ${i.name}`).join(' + ')}</div></div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <strong style="color:var(--primary);">${m.kcal} kcal</strong>
+        <button class="btn btn-secondary btn-sm" style="padding:3px 7px;" onclick="deleteLoggedMeal(${m.id})">Suppr</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* =========================================================================
+   PROGRAMME & BANQUE D'EXERCICES : HALTÈRES (2x8 kg, 2x15 kg) + ÉLASTIQUES + ANCRAGE PORTE HAUT (SANS BANC)
+   ========================================================================= */
 const MUSCLE_GROUPS = [
-  "Fessiers",
-  "Ischio-jambiers",
   "Pectoraux & Triceps",
-  "Épaules",
   "Dos",
+  "Épaules",
+  "Fessiers & Jambes",
+  "Ischio-jambiers",
+  "Bras (Biceps / Triceps)",
   "Gainage & Abdos",
   "Cardio"
 ];
 
 const EXERCISE_BANK_BY_MUSCLE = {
-  "Fessiers": [
-    { name: "Pont fessier bilatéral au sol", equip: "Tapis", type: "reps", sets: 3, target: "12 à 15 reps", rest: 60, cue: "Version accessible : poussez sur les talons sans cambrer.", ytQuery: "glute bridge proper form" },
-    { name: "Frog pumps (pieds joints)", equip: "Tapis", type: "reps", sets: 3, target: "15 à 20 reps", rest: 45, cue: "Isolation des fessiers sans contrainte des genoux.", ytQuery: "frog pumps glutes exercise" },
-    { name: "Clamshell (palourde sur le côté)", equip: "Tapis", type: "reps", sets: 3, target: "15 reps / côté", rest: 45, cue: "Cible le moyen fessier, bassin immobile.", ytQuery: "clamshell exercise glutes" },
-    { name: "Kickbacks à 4 pattes (sur avant-bras)", equip: "Tapis", type: "reps", sets: 3, target: "12 reps / côté", rest: 45, cue: "Épargne les poignets, montez le talon vers le plafond.", ytQuery: "donkey kicks forearm glutes" },
-    { name: "Pont fessier + abduction élastique/iso", equip: "Tapis", type: "reps", sets: 3, target: "12 à 15 reps", rest: 60, cue: "Maintenez 1s en haut avec genoux ouverts.", ytQuery: "glute bridge abduction" },
-    { name: "Maintien isométrique pont fessier", equip: "Tapis", type: "time", sets: 3, duration: 40, rest: 45, cue: "Bassin haut, fessiers contractés en continu.", ytQuery: "glute bridge hold" }
-  ],
-  "Ischio-jambiers": [
-    { name: "Glissades ischio-jambiers au sol", equip: "Tapis", type: "reps", sets: 3, target: "10 à 12 reps", rest: 60, cue: "Talons sur serviette ou chaussettes, bassin décollé.", ytQuery: "floor hamstring slides exercise" },
-    { name: "Pont fessier pieds avancés", equip: "Tapis", type: "reps", sets: 3, target: "12 reps", rest: 60, cue: "Plus vous éloignez les talons, plus les ischios travaillent.", ytQuery: "long lever glute bridge" },
-    { name: "Relevés de bassin allongé sur le ventre", equip: "Tapis", type: "reps", sets: 3, target: "12 à 15 reps", rest: 45, cue: "Contraction douce arrière des cuisses sans choc.", ytQuery: "prone hamstring curl bodyweight" },
-    { name: "Pont fessier unilatéral tempo lent", equip: "Tapis", type: "reps", sets: 3, target: "8 à 10 reps / jambe", rest: 60, cue: "Descente contrôlée sur 3 à 4 secondes.", ytQuery: "single leg glute bridge form" },
-    { name: "Good morning buste très léger (sans charge)", equip: "Debout", type: "reps", sets: 3, target: "12 à 15 reps", rest: 45, cue: "Hanches reculées, dos neutre, genoux souples.", ytQuery: "bodyweight good morning form" }
-  ],
   "Pectoraux & Triceps": [
-    { name: "Pompes surélevées sur poignées", equip: "Poignées", type: "reps", sets: 3, target: "10 à 15 reps", rest: 60, cue: "Mains/poignées sur canapé ou table basse pour réduire la charge.", ytQuery: "incline push ups proper form" },
-    { name: "Pompes sur genoux avec poignées", equip: "Poignées", type: "reps", sets: 3, target: "10 à 12 reps", rest: 60, cue: "Poignets neutres, corps aligné.", ytQuery: "knee push ups proper form" },
-    { name: "Pompes prise serrée (triceps)", equip: "Poignées", type: "reps", sets: 3, target: "8 à 12 reps", rest: 75, cue: "Coudes proches du buste.", ytQuery: "close grip push ups push up bars" },
-    { name: "Dips sur rebord (genoux fléchis)", equip: "Support", type: "reps", sets: 3, target: "8 à 12 reps", rest: 75, cue: "Version douce : gardez les pieds proches pour soulager les épaules.", ytQuery: "bench dips beginner form" },
-    { name: "Pompes isométriques (maintien bas)", equip: "Poignées", type: "time", sets: 3, duration: 20, rest: 60, cue: "Bloquez à mi-hauteur sans écraser les épaules.", ytQuery: "push up isometric hold" }
-  ],
-  "Épaules": [
-    { name: "Pike push-ups surélevés (facile)", equip: "Poignées", type: "reps", sets: 3, target: "8 à 12 reps", rest: 75, cue: "Moins de poids du corps sur les épaules.", ytQuery: "incline pike push ups" },
-    { name: "Y-T-W au sol (coiffe & deltoïdes)", equip: "Tapis", type: "reps", sets: 3, target: "8 à 10 cycles", rest: 60, cue: "Zéro impact, renforce la stabilité de l'épaule.", ytQuery: "prone YTW shoulder back exercise" },
-    { name: "Élévations latérales buste penché (sans charge)", equip: "Tapis", type: "reps", sets: 3, target: "12 à 15 reps", rest: 45, cue: "Pouces légèrement vers le haut, mouvement lent.", ytQuery: "rear delt raises form" },
-    { name: "Planche épaules (tap épaule lent)", equip: "Poignées", type: "reps", sets: 3, target: "8 à 10 / côté", rest: 60, cue: "Bassin fixe, poignets neutres.", ytQuery: "plank shoulder taps form" },
-    { name: "Rotations externes au sol (coude collé)", equip: "Tapis", type: "reps", sets: 3, target: "12 à 15 / côté", rest: 45, cue: "Mobilité et renfort profond de l'épaule.", ytQuery: "sidelying external rotation shoulder" }
+    { name: "Développé couché au sol (Floor Press 2x8 kg)", equip: "Haltères 2x8 kg", type: "reps", sets: 4, target: "10 à 14 reps", rest: 60, cue: "Allongé sur tapis, genoux fléchis. Les coudes touchent le sol à chaque rep : zéro tension épaule.", ytQuery: "dumbbell floor press proper form" },
+    { name: "Développé couché au sol lourd (2x15 kg)", equip: "Haltères 2x15 kg", type: "reps", sets: 4, target: "8 à 10 reps", rest: 75, cue: "Posez les haltères sur les cuisses avant de vous allonger. Descente contrôlée 2s.", ytQuery: "heavy dumbbell floor press setup" },
+    { name: "Écartés pectoraux au sol (Floor Fly 2x8 kg)", equip: "Haltères 2x8 kg", type: "reps", sets: 3, target: "12 à 15 reps", rest: 60, cue: "Coudes légèrement fléchis, ouvrez jusqu'à frôler le sol puis serrez les pecs.", ytQuery: "dumbbell floor fly exercise" },
+    { name: "Développé poitrine debout à l'élastique (ancrage porte)", equip: "Élastique + Porte", type: "reps", sets: 4, target: "12 à 15 reps", rest: 60, cue: "Dos à la porte, un pied devant pour l'équilibre, poussez les poignées vers l'avant.", ytQuery: "resistance band chest press door anchor" },
+    { name: "Écartés croisés à l'élastique haut (Crossover)", equip: "Élastique + Porte", type: "reps", sets: 3, target: "12 à 15 reps", rest: 60, cue: "Ancrage en haut de porte, ramenez les mains devant le nombril en serrant la poitrine.", ytQuery: "high anchor resistance band chest fly" },
+    { name: "Développé serré haltères au sol (Crush Press 2x8 kg)", equip: "Haltères 2x8 kg", type: "reps", sets: 3, target: "10 à 12 reps", rest: 60, cue: "Collez les deux haltères l'un contre l'autre et poussez verticalement.", ytQuery: "dumbbell floor crush press" }
   ],
   "Dos": [
-    { name: "Tractions glissées au sol", equip: "Tapis", type: "reps", sets: 4, target: "10 à 12 reps", rest: 60, cue: "Serrez les omoplates en fin de tirage.", ytQuery: "floor pull back exercise bodyweight" },
-    { name: "Superman pull en W", equip: "Tapis", type: "reps", sets: 3, target: "10 à 15 reps", rest: 60, cue: "Décollez légèrement la poitrine, tirez les coudes.", ytQuery: "superman lat pull floor exercise" },
-    { name: "Reverse snow angels au sol", equip: "Tapis", type: "reps", sets: 3, target: "10 à 12 reps", rest: 60, cue: "Bras tendus qui décrivent un arc sans cambrer.", ytQuery: "reverse snow angels floor" },
-    { name: "Extension thoracique douce (cobra)", equip: "Tapis", type: "time", sets: 3, duration: 25, rest: 45, cue: "Ouverture du haut du dos, nuque neutre.", ytQuery: "cobra pose back extension" },
-    { name: "Rowing isométrique sur le ventre", equip: "Tapis", type: "time", sets: 3, duration: 30, rest: 45, cue: "Maintenez les coudes tirés vers les hanches.", ytQuery: "prone back extension row floor" }
+    { name: "Tirage vertical à genoux (Lat Pulldown élastique haut)", equip: "Élastique + Porte", type: "reps", sets: 4, target: "12 à 15 reps", rest: 60, cue: "Ancrage en haut de porte, buste droit, tirez les coudes vers les hanches.", ytQuery: "resistance band lat pulldown door anchor" },
+    { name: "Tirage unilatéral à la porte (Single-Arm Pulldown)", equip: "Élastique + Porte", type: "reps", sets: 4, target: "12 reps / bras", rest: 60, cue: "Un bras à la fois pour une grande amplitude sans effort lombaire.", ytQuery: "single arm band lat pulldown door" },
+    { name: "Rowing bûcheron unilatéral (1x15 kg, main sur chaise)", equip: "Haltère 15 kg", type: "reps", sets: 4, target: "10 à 12 reps / bras", rest: 60, cue: "Main libre posée sur une chaise ou table solide : dos parfaitement soutenu.", ytQuery: "single arm dumbbell row chair support" },
+    { name: "Rowing buste soutenu (1x8 kg, main sur genou/chaise)", equip: "Haltère 8 kg", type: "reps", sets: 3, target: "12 à 15 reps / bras", rest: 45, cue: "Version légère pour bien sentir l'omoplate reculer sans tirer le bas du dos.", ytQuery: "one arm dumbbell row proper form" },
+    { name: "Pullover bras tendus à l'élastique haut", equip: "Élastique + Porte", type: "reps", sets: 3, target: "12 à 15 reps", rest: 60, cue: "Debout face à la porte, abaissez les bras tendus jusqu'aux cuisses.", ytQuery: "straight arm band pulldown door anchor" },
+    { name: "Tirage horizontal assis au sol (Élastique aux pieds)", equip: "Élastique", type: "reps", sets: 4, target: "12 à 15 reps", rest: 60, cue: "Assis jambes semi-fléchies, passez l'élastique sous les pieds et tirez au nombril.", ytQuery: "seated resistance band row floor" }
+  ],
+  "Épaules": [
+    { name: "Développé épaules assis au sol ou sur chaise (2x8 kg)", equip: "Haltères 2x8 kg", type: "reps", sets: 4, target: "10 à 12 reps", rest: 60, cue: "Assis sur une chaise à dossier droit (idéal sans banc), poussez au-dessus de la tête.", ytQuery: "seated dumbbell shoulder press chair" },
+    { name: "Élévations latérales debout (2x8 kg)", equip: "Haltères 2x8 kg", type: "reps", sets: 4, target: "10 à 14 reps", rest: 60, cue: "Montez les coudes à hauteur d'épaules, sans élan du buste.", ytQuery: "dumbbell lateral raise proper form" },
+    { name: "Élévations latérales à l'élastique (toute souplesse)", equip: "Élastique", type: "reps", sets: 3, target: "15 reps", rest: 45, cue: "Un pied sur l'élastique, tension progressive très douce pour les articulations.", ytQuery: "resistance band lateral raise" },
+    { name: "Face Pull à l'élastique haut (arrière épaules & posture)", equip: "Élastique + Porte", type: "reps", sets: 4, target: "15 reps", rest: 45, cue: "Ancrage haut de porte, tirez vers le front en écartant les mains.", ytQuery: "resistance band face pull door anchor" },
+    { name: "Élévations frontales alternées (2x8 kg)", equip: "Haltères 2x8 kg", type: "reps", sets: 3, target: "10 reps / bras", rest: 60, cue: "Un bras après l'autre à hauteur des yeux, abdos serrés.", ytQuery: "alternating dumbbell front raise" },
+    { name: "Oiseau assis sur chaise (arrière d'épaules 2x8 kg)", equip: "Haltères 2x8 kg", type: "reps", sets: 3, target: "12 reps", rest: 60, cue: "Assis en bord de chaise, buste penché sur les cuisses : zéro contrainte lombaire.", ytQuery: "seated bent over rear delt raise" }
+  ],
+  "Fessiers & Jambes": [
+    { name: "Pont fessier au sol avec haltère 15 kg sur bassin", equip: "Haltère 15 kg", type: "reps", sets: 4, target: "12 à 15 reps", rest: 60, cue: "Allongé sur tapis, posez l'haltère 15 kg sur les hanches (avec serviette pliée) et poussez.", ytQuery: "dumbbell glute bridge floor" },
+    { name: "Goblet Squat partiel sur chaise (Box Squat 1x8 ou 15 kg)", equip: "Haltère 8 ou 15 kg", type: "reps", sets: 4, target: "10 à 12 reps", rest: 75, cue: "Asseyez-vous contrôlé sur une chaise puis remontez : amplitude 100% sécurisée pour les genoux.", ytQuery: "dumbbell box squat chair" },
+    { name: "Écartement hanches assis avec élastique (Abductions)", equip: "Élastique", type: "reps", sets: 4, target: "15 à 20 reps", rest: 45, cue: "Assis sur une chaise, élastique autour des cuisses, écartez les genoux 2s.", ytQuery: "seated resistance band hip abduction" },
+    { name: "Marche latérale avec élastique (Monster Walk)", equip: "Élastique", type: "reps", sets: 3, target: "12 pas / côté", rest: 45, cue: "Élastique aux chevilles ou sous les genoux, genoux très légèrement fléchis.", ytQuery: "resistance band lateral walk" },
+    { name: "Extension de hanche debout à l'élastique", equip: "Élastique", type: "reps", sets: 3, target: "15 reps / jambe", rest: 45, cue: "Mains en appui contre un mur ou dossier de chaise, reculez la jambe tendue.", ytQuery: "standing resistance band glute kickback" },
+    { name: "Soulevé de terre sumo 1 haltère 15 kg (amplitude haute)", equip: "Haltère 15 kg", type: "reps", sets: 4, target: "12 reps", rest: 60, cue: "Pieds larges, attrapez l'haltère posé debout au sol (surélevé sur 1 livre si besoin).", ytQuery: "dumbbell sumo deadlift floor" }
+  ],
+  "Ischio-jambiers": [
+    { name: "Soulevé de terre jambes semi-tendues (2x8 kg)", equip: "Haltères 2x8 kg", type: "reps", sets: 4, target: "12 reps", rest: 60, cue: "Descendez les haltères jusqu'aux tibias en poussant les fesses en arrière, dos plat.", ytQuery: "dumbbell romanian deadlift proper form" },
+    { name: "Soulevé de terre roumain lourd (2x15 kg)", equip: "Haltères 2x15 kg", type: "reps", sets: 4, target: "10 à 12 reps", rest: 75, cue: "Genoux déverrouillés, étirement arrière des cuisses sans arrondir le dos.", ytQuery: "heavy dumbbell rdl form" },
+    { name: "Leg Curl allongé sur le ventre avec élastique", equip: "Élastique", type: "reps", sets: 4, target: "12 à 15 reps / jambe", rest: 45, cue: "Élastique fixé au pied de table ou sous l'autre pied, ramenez le talon vers la fesse.", ytQuery: "lying resistance band hamstring curl" },
+    { name: "Leg Curl assis sur chaise avec élastique", equip: "Élastique", type: "reps", sets: 3, target: "15 reps / jambe", rest: 45, cue: "Élastique accroché devant (pied de meuble), repliez le talon sous la chaise.", ytQuery: "seated resistance band leg curl" },
+    { name: "Good Morning debout avec élastique", equip: "Élastique", type: "reps", sets: 3, target: "12 à 15 reps", rest: 60, cue: "Pieds sur l'élastique, passez la boucle derrière la nuque/épaules et inclinez le buste.", ytQuery: "resistance band good morning" }
+  ],
+  "Bras (Biceps / Triceps)": [
+    { name: "Curl biceps debout ou assis (2x8 kg)", equip: "Haltères 2x8 kg", type: "reps", sets: 3, target: "10 à 14 reps", rest: 45, cue: "Coudes collés aux flancs, montez sans balancer le buste.", ytQuery: "dumbbell bicep curl proper form" },
+    { name: "Curl marteau (Hammer Curl 2x8 kg)", equip: "Haltères 2x8 kg", type: "reps", sets: 3, target: "10 à 12 reps", rest: 45, cue: "Paumes face à face, très confortable pour les poignets.", ytQuery: "dumbbell hammer curl form" },
+    { name: "Curl biceps à l'élastique sous les pieds", equip: "Élastique", type: "reps", sets: 3, target: "15 reps", rest: 45, cue: "Tension continue du bas en haut, idéal en série longue.", ytQuery: "resistance band bicep curl" },
+    { name: "Extension triceps à la porte (Pushdown élastique haut)", equip: "Élastique + Porte", type: "reps", sets: 4, target: "12 à 15 reps", rest: 45, cue: "Ancrage haut de porte, coudes collés au corps, dépliez complètement les avant-bras.", ytQuery: "resistance band triceps pushdown door anchor" },
+    { name: "Extension triceps au sol (Skullcrusher 2x8 kg)", equip: "Haltères 2x8 kg", type: "reps", sets: 3, target: "10 à 12 reps", rest: 60, cue: "Allongé sur tapis, descendez les haltères à côté des tempes puis tendez.", ytQuery: "dumbbell floor skullcrushers" }
   ],
   "Gainage & Abdos": [
-    { name: "Dead bug contrôlé", equip: "Tapis", type: "reps", sets: 3, target: "10 à 12 / côté", rest: 45, cue: "Bas du dos collé au tapis en permanence.", ytQuery: "dead bug exercise core form" },
-    { name: "Bird dog lent", equip: "Tapis", type: "reps", sets: 3, target: "10 / côté", rest: 45, cue: "Excellente alternative douce si le gainage tire le dos.", ytQuery: "bird dog exercise form" },
-    { name: "Gainage avant-bras sur genoux", equip: "Tapis", type: "time", sets: 3, duration: 30, rest: 45, cue: "Réduit le levier lombaire tout en gainant.", ytQuery: "modified forearm plank" },
-    { name: "Gainage latéral avant-bras", equip: "Tapis", type: "time", sets: 3, duration: 30, rest: 45, cue: "Obliques et stabilité latérale.", ytQuery: "forearm side plank form" },
-    { name: "Hollow hold genoux fléchis", equip: "Tapis", type: "time", sets: 3, duration: 25, rest: 45, cue: "Progression douce du hollow body hold.", ytQuery: "tuck hollow body hold" }
+    { name: "Crunch à la poulie haute debout/à genoux (Élastique porte)", equip: "Élastique + Porte", type: "reps", sets: 4, target: "15 reps", rest: 45, cue: "Ancrage haut de porte, mains près des tempes, enroulez les côtes vers le bassin.", ytQuery: "standing resistance band ab crunch door" },
+    { name: "Rotation du buste debout (Pallof / Woodchopper élastique)", equip: "Élastique + Porte", type: "reps", sets: 3, target: "12 reps / côté", rest: 45, cue: "Debout profil à la porte, pivotez le buste bras tendus : travaille la taille sans s'allonger.", ytQuery: "resistance band woodchopper door anchor" },
+    { name: "Maintien anti-rotation debout (Pallof Press élastique)", equip: "Élastique + Porte", type: "time", sets: 3, duration: 30, rest: 45, cue: "De profil à la porte, tendez les mains devant la poitrine et empêchez l'élastique de vous tourner.", ytQuery: "resistance band pallof press hold" },
+    { name: "Marche du fermier (Farmer Walk 2x15 kg)", equip: "Haltères 2x15 kg", type: "time", sets: 4, duration: 40, rest: 60, cue: "Marchez sur place ou dans le salon avec 15 kg dans chaque main, épaules basses et abdos gainés.", ytQuery: "dumbbell farmer walk core exercise" },
+    { name: "Inclinaison latérale du buste (1x15 kg)", equip: "Haltère 15 kg", type: "reps", sets: 3, target: "12 reps / côté", rest: 45, cue: "Un seul haltère de 15 kg en main, inclinez légèrement sur le côté et remontez.", ytQuery: "dumbbell side bend exercise" }
   ],
   "Cardio": [
-    { name: "Elliptique récupération active", equip: "Elliptique", type: "time", sets: 1, duration: 600, rest: 45, cue: "Résistance basse, cadence régulière.", ytQuery: "elliptical recovery workout" },
+    { name: "Elliptique récupération active", equip: "Elliptique", type: "time", sets: 1, duration: 600, rest: 45, cue: "Résistance basse, cadence régulière, zéro choc.", ytQuery: "elliptical recovery workout" },
     { name: "Elliptique fractionné doux", equip: "Elliptique", type: "time", sets: 4, duration: 90, rest: 60, cue: "90s rythme vif + 60s récupération.", ytQuery: "elliptical HIIT intervals" },
     { name: "Elliptique montée en résistance", equip: "Elliptique", type: "time", sets: 1, duration: 480, rest: 45, cue: "Augmentez la résistance toutes les 2 min.", ytQuery: "elliptical pyramid workout" },
-    { name: "Marche rapide inclinée / sans choc", equip: "Extérieur", type: "time", sets: 1, duration: 900, rest: 0, cue: "Alternative cardio douce si l'elliptique est indisponible.", ytQuery: "brisk walking posture" },
-    { name: "Circuit cardio-gainage sans saut", equip: "Tapis", type: "time", sets: 5, duration: 45, rest: 30, cue: "Enchaînement fluide sans impact articulaire.", ytQuery: "low impact cardio workout" }
+    { name: "Marche du fermier cardio (2x8 kg)", equip: "Haltères 2x8 kg", type: "time", sets: 4, duration: 45, rest: 30, cue: "Marche active avec 2x8 kg : fait monter le cardio sans impact.", ytQuery: "farmer carry conditioning" },
+    { name: "Tirages rapides à l'élastique (Cardio haut du corps)", equip: "Élastique + Porte", type: "time", sets: 4, duration: 40, rest: 30, cue: "Enchaînez des tirages dynamiques contrôlés avec un élastique léger.", ytQuery: "resistance band cardio workout" }
   ]
 };
 
 const DEFAULT_BENCHMARKS = [
-  { id: "glute_iso", title: "1. Pont Fessier Unilatéral (Iso)", unit: "sec", goal: "Objectif : 45s (J1) vers 105s (J90)", desc: "Un talon au sol, bassin haut, tenez jusqu'à l'échec propre." },
-  { id: "pushups_max", title: "2. Pompes sur Poignées (Max Reps)", unit: "reps", goal: "Objectif : 12 reps (J1) vers 25+ reps (J90)", desc: "Poignets neutres sur les barres, corps gainé." },
-  { id: "plank_max", title: "3. Gainage Hollow Avant-Bras", unit: "sec", goal: "Objectif : 45s (J1) vers 120s (J90)", desc: "Bassin en rétroversion, stoppez dès que le bas du dos creuse." },
+  { id: "floor_press_8", title: "1. Floor Press Haltères 2x8 kg (Max Reps)", unit: "reps", goal: "Objectif : 12 reps (J1) vers 25+ reps (J90)", desc: "Allongé sur tapis, coudes au sol à chaque rep, enchaînez proprement." },
+  { id: "row_15", title: "2. Rowing Unilatéral Haltère 15 kg (Max Reps)", unit: "reps", goal: "Objectif : 8 reps/bras (J1) vers 18+ reps (J90)", desc: "Main libre en appui sur une chaise, tirez l'haltère de 15 kg vers la hanche." },
+  { id: "farmer_15", title: "3. Marche du Fermier 2x15 kg (Temps)", unit: "sec", goal: "Objectif : 30s (J1) vers 90s (J90)", desc: "Debout avec 15 kg dans chaque main, marchez droit sans pencher." },
   { id: "elliptical_5m", title: "4. Elliptique 5 min (Résistance Fixe)", unit: "km", goal: "Objectif : +20% à +30% de distance", desc: "Résistance fixe et distance parcourue en 5 minutes." }
 ];
 
 const DEFAULT_PROGRAM = [
+  /* BLOC 1 (J1-30) : Apprentissage mouvements, charges 8 kg & élastiques légers/moyens */
   [
+    /* Séance A : Haut (Poussée / Tirage) */
     [
-      { name: "Elliptique Échauffement", muscle: "Cardio", equip: "Elliptique", ytQuery: "elliptical proper form", type: "time", sets: 1, duration: 480, rest: 45, cue: "Résistance légère, genoux alignés, buste haut." },
-      { name: "Pompes Poignées Neutres", muscle: "Pectoraux & Triceps", equip: "Poignées", ytQuery: "push up bars proper form", type: "reps", sets: 4, target: "10 à 12 reps", rest: 75, cue: "Poignets neutres dans l'axe, gainez fort." },
-      { name: "Pike Push-Ups (Épaules)", muscle: "Épaules", equip: "Poignées", ytQuery: "pike push ups on push up bars", type: "reps", sets: 3, target: "8 à 10 reps", rest: 75, cue: "Hanches hautes en V inversé." },
-      { name: "Tractions Glissées au Sol (Dos)", muscle: "Dos", equip: "Tapis", ytQuery: "floor pull back exercise bodyweight", type: "reps", sets: 4, target: "10 à 12 reps", rest: 60, cue: "Tirez les coudes vers les côtes." },
-      { name: "Gainage Avant-Bras (Hollow)", muscle: "Gainage & Abdos", equip: "Tapis", ytQuery: "forearm hollow plank form", type: "time", sets: 3, duration: 45, rest: 45, cue: "Rétroversion du bassin." }
+      { name: "Elliptique Échauffement", muscle: "Cardio", equip: "Elliptique", ytQuery: "elliptical proper form", type: "time", sets: 1, duration: 480, rest: 45, cue: "Résistance légère, mobilisez les épaules et les genoux." },
+      { name: "Développé couché au sol (2x8 kg)", muscle: "Pectoraux & Triceps", equip: "Haltères 2x8 kg", ytQuery: "dumbbell floor press proper form", type: "reps", sets: 4, target: "10 à 12 reps", rest: 60, cue: "Allongé sur tapis, coudes au sol à chaque rep : facile et sûr." },
+      { name: "Tirage vertical à genoux (Élastique porte)", muscle: "Dos", equip: "Élastique + Porte", ytQuery: "resistance band lat pulldown door anchor", type: "reps", sets: 4, target: "12 à 15 reps", rest: 60, cue: "Ancrage en haut de porte, tirez les coudes vers les côtes." },
+      { name: "Développé épaules assis sur chaise (2x8 kg)", muscle: "Épaules", equip: "Haltères 2x8 kg", ytQuery: "seated dumbbell shoulder press chair", type: "reps", sets: 3, target: "10 à 12 reps", rest: 60, cue: "Assis dos droit sur chaise, poussez sans cambrer." },
+      { name: "Extension triceps à la porte (Élastique haut)", muscle: "Bras (Biceps / Triceps)", equip: "Élastique + Porte", ytQuery: "resistance band triceps pushdown door anchor", type: "reps", sets: 3, target: "12 à 15 reps", rest: 45, cue: "Coudes collés au buste, dépliez vers le bas." }
     ],
+    /* Séance B : Bas & Cardio */
     [
-      { name: "Elliptique Résistance Modérée", muscle: "Cardio", equip: "Elliptique", ytQuery: "elliptical workout technique", type: "time", sets: 1, duration: 600, rest: 60, cue: "Poussez sur les talons, zéro choc." },
-      { name: "Pont Fessier Bilateral", muscle: "Fessiers", equip: "Tapis", ytQuery: "glute bridge proper form", type: "reps", sets: 4, target: "15 reps (pause 2s)", rest: 60, cue: "Côtes rentrées, pas de cambrure." },
-      { name: "Ischio-Jambiers Glissés au Sol", muscle: "Ischio-jambiers", equip: "Tapis", ytQuery: "floor hamstring slides exercise", type: "reps", sets: 3, target: "10 à 12 reps", rest: 60, cue: "Glissez lentement puis ramenez." },
-      { name: "Dead Bug Contrôlé", muscle: "Gainage & Abdos", equip: "Tapis", ytQuery: "dead bug exercise core form", type: "reps", sets: 3, target: "12 reps / côté", rest: 45, cue: "Bas du dos collé au tapis." },
-      { name: "Elliptique Fractionné Doux", muscle: "Cardio", equip: "Elliptique", ytQuery: "elliptical HIIT intervals", type: "time", sets: 4, duration: 90, rest: 60, cue: "90s cadence rapide + 60s calme." }
+      { name: "Elliptique Résistance Modérée", muscle: "Cardio", equip: "Elliptique", ytQuery: "elliptical workout technique", type: "time", sets: 1, duration: 600, rest: 60, cue: "Poussez sur les talons, zéro impact." },
+      { name: "Pont fessier au sol (1x15 kg sur bassin)", muscle: "Fessiers & Jambes", equip: "Haltère 15 kg", ytQuery: "dumbbell glute bridge floor", type: "reps", sets: 4, target: "12 à 15 reps", rest: 60, cue: "Allongé au sol, posez le 15 kg sur les hanches (avec serviette) et montez le bassin." },
+      { name: "Box Squat assis sur chaise (1x8 kg)", muscle: "Fessiers & Jambes", equip: "Haltère 8 kg", ytQuery: "dumbbell box squat chair", type: "reps", sets: 4, target: "10 à 12 reps", rest: 75, cue: "Posez les fesses sur la chaise puis remontez : amplitude adaptée sans douleur." },
+      { name: "Soulevé de terre jambes semi-tendues (2x8 kg)", muscle: "Ischio-jambiers", equip: "Haltères 2x8 kg", ytQuery: "dumbbell romanian deadlift proper form", type: "reps", sets: 3, target: "12 reps", rest: 60, cue: "Reculez les hanches dos plat, descendez jusqu'aux tibias." },
+      { name: "Abductions assis sur chaise (Élastique)", muscle: "Fessiers & Jambes", equip: "Élastique", ytQuery: "seated resistance band hip abduction", type: "reps", sets: 3, target: "15 à 20 reps", rest: 45, cue: "Élastique autour des cuisses, écartez les genoux." }
     ],
+    /* Séance C : Full Body & Core debout */
     [
       { name: "Elliptique Échauffement", muscle: "Cardio", equip: "Elliptique", ytQuery: "elliptical warmup", type: "time", sets: 1, duration: 360, rest: 45, cue: "Montée progressive." },
-      { name: "Pompes Tempo 3-1-1", muscle: "Pectoraux & Triceps", equip: "Poignées", ytQuery: "tempo push ups push up bars", type: "reps", sets: 4, target: "8 à 10 reps", rest: 75, cue: "3s descente, 1s bas, remontée vive." },
-      { name: "Superman Pull (Arrière Épaules)", muscle: "Dos", equip: "Tapis", ytQuery: "superman lat pull floor exercise", type: "reps", sets: 4, target: "12 à 15 reps", rest: 60, cue: "Tirez les bras en W." },
-      { name: "Pont Fessier Papillon", muscle: "Fessiers", equip: "Tapis", ytQuery: "butterfly glute bridge form", type: "reps", sets: 3, target: "15 reps", rest: 60, cue: "Plantes de pieds jointes." },
-      { name: "Gainage Latéral Avant-Bras", muscle: "Gainage & Abdos", equip: "Tapis", ytQuery: "forearm side plank form", type: "time", sets: 3, duration: 35, rest: 45, cue: "35s par côté." }
+      { name: "Rowing unilatéral (1x15 kg, main sur chaise)", muscle: "Dos", equip: "Haltère 15 kg", ytQuery: "single arm dumbbell row chair support", type: "reps", sets: 4, target: "10 à 12 reps / bras", rest: 60, cue: "Main libre sur chaise, dos soutenu, tirez le 15 kg à la hanche." },
+      { name: "Développé poitrine debout (Élastique porte)", muscle: "Pectoraux & Triceps", equip: "Élastique + Porte", ytQuery: "resistance band chest press door anchor", type: "reps", sets: 4, target: "12 à 15 reps", rest: 60, cue: "Debout dos à la porte, poussez droit devant." },
+      { name: "Curl biceps marteau (2x8 kg)", muscle: "Bras (Biceps / Triceps)", equip: "Haltères 2x8 kg", ytQuery: "dumbbell hammer curl form", type: "reps", sets: 3, target: "12 reps", rest: 45, cue: "Paumes face à face, poignets neutres." },
+      { name: "Crunch debout à l'élastique haut (Porte)", muscle: "Gainage & Abdos", equip: "Élastique + Porte", ytQuery: "standing resistance band ab crunch door", type: "reps", sets: 3, target: "15 reps", rest: 45, cue: "Enroulez le haut du buste sans tirer avec les bras : travaille les abdos debout." }
     ]
   ],
+  /* BLOC 2 (J31-60) : Montée en charge 15 kg & tension élastique supérieure */
   [
+    /* Séance A */
     [
       { name: "Elliptique Échauffement", muscle: "Cardio", equip: "Elliptique", ytQuery: "elliptical posture", type: "time", sets: 1, duration: 420, rest: 45, cue: "Résistance moyenne." },
-      { name: "Pompes Poignées Prise Serrée", muscle: "Pectoraux & Triceps", equip: "Poignées", ytQuery: "close grip push ups push up bars", type: "reps", sets: 4, target: "10 à 14 reps", rest: 75, cue: "Coudes proches du buste." },
-      { name: "Pike Push-Ups Amplitude Max", muscle: "Épaules", equip: "Poignées", ytQuery: "deep pike push up parallettes", type: "reps", sets: 4, target: "10 à 12 reps", rest: 75, cue: "Amplitude contrôlée." },
-      { name: "Rowing Isométrique Sol", muscle: "Dos", equip: "Tapis", ytQuery: "prone back extension row floor", type: "reps", sets: 4, target: "12 reps (pause 3s)", rest: 60, cue: "Pause 3s en arrière." },
-      { name: "Gainage Avant-Bras + Scie", muscle: "Gainage & Abdos", equip: "Tapis", ytQuery: "body saw plank exercise", type: "time", sets: 3, duration: 50, rest: 45, cue: "Léger va-et-vient des épaules." }
+      { name: "Développé couché au sol lourd (2x15 kg)", muscle: "Pectoraux & Triceps", equip: "Haltères 2x15 kg", ytQuery: "heavy dumbbell floor press setup", type: "reps", sets: 4, target: "8 à 10 reps", rest: 75, cue: "Posez les haltères sur les cuisses pour vous installer." },
+      { name: "Tirage unilatéral à la porte (Élastique haut)", muscle: "Dos", equip: "Élastique + Porte", ytQuery: "single arm band lat pulldown door", type: "reps", sets: 4, target: "12 reps / bras", rest: 60, cue: "Un bras à la fois, contraction forte en bas." },
+      { name: "Élévations latérales debout (2x8 kg)", muscle: "Épaules", equip: "Haltères 2x8 kg", ytQuery: "dumbbell lateral raise proper form", type: "reps", sets: 4, target: "10 à 14 reps", rest: 60, cue: "Contrôlez la descente sur 2 secondes." },
+      { name: "Écartés pectoraux au sol (2x8 kg)", muscle: "Pectoraux & Triceps", equip: "Haltères 2x8 kg", ytQuery: "dumbbell floor fly exercise", type: "reps", sets: 3, target: "12 à 15 reps", rest: 60, cue: "Coudes souples, arrêt dès que les bras frôlent le tapis." }
     ],
+    /* Séance B */
     [
       { name: "Elliptique Côte", muscle: "Cardio", equip: "Elliptique", ytQuery: "elliptical high resistance workout", type: "time", sets: 1, duration: 720, rest: 60, cue: "Résistance élevée." },
-      { name: "Pont Fessier Unilatéral", muscle: "Fessiers", equip: "Tapis", ytQuery: "single leg glute bridge form", type: "reps", sets: 4, target: "10 à 12 reps / jambe", rest: 60, cue: "Bassin stable." },
-      { name: "Curl Ischio Unilatéral", muscle: "Ischio-jambiers", equip: "Tapis", ytQuery: "single leg hamstring slide floor", type: "reps", sets: 3, target: "8 à 10 reps / jambe", rest: 60, cue: "Descente lente 4s." },
-      { name: "Dead Bug Jambes Tendues", muscle: "Gainage & Abdos", equip: "Tapis", ytQuery: "straight leg dead bug exercise", type: "reps", sets: 4, target: "10 reps / côté", rest: 45, cue: "Lombaires au sol." },
-      { name: "Elliptique Sprint Intervals", muscle: "Cardio", equip: "Elliptique", ytQuery: "elliptical sprint intervals", type: "time", sets: 5, duration: 60, rest: 60, cue: "60s fort + 60s calme." }
+      { name: "Box Squat sur chaise (1x15 kg)", muscle: "Fessiers & Jambes", equip: "Haltère 15 kg", ytQuery: "dumbbell box squat chair", type: "reps", sets: 4, target: "10 à 12 reps", rest: 75, cue: "Haltère 15 kg tenu contre la poitrine, asseyez-vous et remontez." },
+      { name: "Soulevé de terre roumain (2x15 kg)", muscle: "Ischio-jambiers", equip: "Haltères 2x15 kg", ytQuery: "heavy dumbbell rdl form", type: "reps", sets: 4, target: "10 à 12 reps", rest: 75, cue: "Dos bien droit, sentez l'arrière des cuisses." },
+      { name: "Pont fessier au sol + Pause 2s (1x15 kg)", muscle: "Fessiers & Jambes", equip: "Haltère 15 kg", ytQuery: "dumbbell glute bridge floor", type: "reps", sets: 4, target: "15 reps", rest: 60, cue: "Maintenez 2 secondes en haut à chaque répétition." },
+      { name: "Elliptique Fractionné Doux", muscle: "Cardio", equip: "Elliptique", ytQuery: "elliptical HIIT intervals", type: "time", sets: 5, duration: 60, rest: 60, cue: "60s rythme soutenu + 60s calme." }
     ],
+    /* Séance C */
     [
       { name: "Elliptique Échauffement", muscle: "Cardio", equip: "Elliptique", ytQuery: "elliptical warmup", type: "time", sets: 1, duration: 360, rest: 45, cue: "Cadence fluide." },
-      { name: "Pompes Archer Poignées", muscle: "Pectoraux & Triceps", equip: "Poignées", ytQuery: "archer push ups push up bars", type: "reps", sets: 4, target: "6 à 8 reps / côté", rest: 75, cue: "Déport latéral contrôlé." },
-      { name: "Y-T-W au Sol", muscle: "Épaules", equip: "Tapis", ytQuery: "prone YTW shoulder back exercise", type: "reps", sets: 3, target: "10 cycles", rest: 60, cue: "Front sur serviette." },
-      { name: "Frog Pumps", muscle: "Fessiers", equip: "Tapis", ytQuery: "frog pumps glutes exercise", type: "reps", sets: 4, target: "20 reps", rest: 45, cue: "Contraction haute." },
-      { name: "Gainage Commando Avant-Bras", muscle: "Gainage & Abdos", equip: "Tapis", ytQuery: "forearm plank leg lift form", type: "time", sets: 3, duration: 50, rest: 45, cue: "Décollage alterné des pieds." }
+      { name: "Rowing unilatéral lourd (1x15 kg, main sur chaise)", muscle: "Dos", equip: "Haltère 15 kg", ytQuery: "single arm dumbbell row chair support", type: "reps", sets: 4, target: "12 à 15 reps / bras", rest: 60, cue: "Pause 1s en haut du tirage." },
+      { name: "Écartés croisés à l'élastique haut (Porte)", muscle: "Pectoraux & Triceps", equip: "Élastique + Porte", ytQuery: "high anchor resistance band chest fly", type: "reps", sets: 4, target: "12 à 15 reps", rest: 60, cue: "Croisez légèrement les mains devant vous." },
+      { name: "Face Pull à l'élastique haut (Porte)", muscle: "Épaules", equip: "Élastique + Porte", ytQuery: "resistance band face pull door anchor", type: "reps", sets: 3, target: "15 reps", rest: 45, cue: "Tirez vers le front, coudes hauts." },
+      { name: "Marche du fermier (2x15 kg)", muscle: "Gainage & Abdos", equip: "Haltères 2x15 kg", ytQuery: "dumbbell farmer walk core exercise", type: "time", sets: 4, duration: 40, rest: 60, cue: "Marchez droit avec 15 kg dans chaque main : gainage complet sans aller au sol." }
     ]
   ],
+  /* BLOC 3 (J61-90) : Consolidation, séries plus denses & contrôle tempo */
   [
+    /* Séance A */
     [
       { name: "Elliptique Pyramide", muscle: "Cardio", equip: "Elliptique", ytQuery: "elliptical pyramid workout", type: "time", sets: 1, duration: 480, rest: 45, cue: "Montée par paliers de 2 min." },
-      { name: "Pompes Pseudo-Planche", muscle: "Pectoraux & Triceps", equip: "Poignées", ytQuery: "pseudo planche push ups parallettes", type: "reps", sets: 4, target: "8 à 12 reps", rest: 75, cue: "Épaules avancées." },
-      { name: "Pike Push-Ups Surélevés", muscle: "Épaules", equip: "Poignées", ytQuery: "elevated pike push ups push up bars", type: "reps", sets: 4, target: "8 à 10 reps", rest: 75, cue: "Pieds sur support bas." },
-      { name: "Tirage Dos Unilatéral Sol", muscle: "Dos", equip: "Tapis", ytQuery: "single arm floor lat pull bodyweight", type: "reps", sets: 4, target: "12 reps / côté", rest: 60, cue: "Contraction du dorsal." },
-      { name: "Gainage RKC", muscle: "Gainage & Abdos", equip: "Tapis", ytQuery: "RKC plank proper form", type: "time", sets: 4, duration: 30, rest: 45, cue: "Contraction maximale 30s." }
+      { name: "Développé couché au sol tempo 3s (2x15 kg)", muscle: "Pectoraux & Triceps", equip: "Haltères 2x15 kg", ytQuery: "dumbbell floor press proper form", type: "reps", sets: 4, target: "10 à 12 reps", rest: 75, cue: "3 secondes pour descendre les coudes au sol, poussée franche." },
+      { name: "Pullover bras tendus + Tirage (Élastique porte)", muscle: "Dos", equip: "Élastique + Porte", ytQuery: "straight arm band pulldown door anchor", type: "reps", sets: 4, target: "15 reps", rest: 60, cue: "Élastique fort en haut de porte." },
+      { name: "Développé épaules assis (2x8 kg) + Pause", muscle: "Épaules", equip: "Haltères 2x8 kg", ytQuery: "seated dumbbell shoulder press chair", type: "reps", sets: 4, target: "12 à 15 reps", rest: 60, cue: "Rythme régulier, sans à-coup." },
+      { name: "Extension triceps au sol (2x8 kg)", muscle: "Bras (Biceps / Triceps)", equip: "Haltères 2x8 kg", ytQuery: "dumbbell floor skullcrushers", type: "reps", sets: 3, target: "12 reps", rest: 60, cue: "Coudes fixes pointés vers le plafond." }
     ],
+    /* Séance B */
     [
       { name: "Elliptique Endurance Haute", muscle: "Cardio", equip: "Elliptique", ytQuery: "elliptical endurance workout", type: "time", sets: 1, duration: 900, rest: 60, cue: "15 min soutenues." },
-      { name: "Pont Fessier Uni + Pause 3s", muscle: "Fessiers", equip: "Tapis", ytQuery: "single leg glute bridge hold", type: "reps", sets: 4, target: "12 reps / jambe", rest: 60, cue: "Pause 3s en haut." },
-      { name: "Ischio-Jambiers Tempo 4-1-1", muscle: "Ischio-jambiers", equip: "Tapis", ytQuery: "eccentric hamstring floor slides", type: "reps", sets: 4, target: "10 reps", rest: 60, cue: "Contrôle excentrique." },
-      { name: "Hollow Body Hold", muscle: "Gainage & Abdos", equip: "Tapis", ytQuery: "hollow body hold progression", type: "time", sets: 4, duration: 35, rest: 45, cue: "Lombaires plaquées." },
+      { name: "Box Squat sur chaise tempo (1x15 kg)", muscle: "Fessiers & Jambes", equip: "Haltère 15 kg", ytQuery: "dumbbell box squat chair", type: "reps", sets: 4, target: "12 à 15 reps", rest: 75, cue: "Effleurez la chaise sans relâcher les cuisses et remontez." },
+      { name: "Soulevé de terre sumo (1x15 kg)", muscle: "Fessiers & Jambes", equip: "Haltère 15 kg", ytQuery: "dumbbell sumo deadlift floor", type: "reps", sets: 4, target: "15 reps", rest: 60, cue: "Pieds larges, buste fier." },
+      { name: "Leg Curl assis sur chaise (Élastique)", muscle: "Ischio-jambiers", equip: "Élastique", ytQuery: "seated resistance band leg curl", type: "reps", sets: 3, target: "15 reps / jambe", rest: 45, cue: "Repliez le talon sous la chaise contre l'élastique." },
       { name: "Elliptique Tabata", muscle: "Cardio", equip: "Elliptique", ytQuery: "elliptical tabata workout", type: "time", sets: 6, duration: 40, rest: 20, cue: "40s fort + 20s repos." }
     ],
+    /* Séance C */
     [
       { name: "Elliptique Échauffement", muscle: "Cardio", equip: "Elliptique", ytQuery: "elliptical warmup", type: "time", sets: 1, duration: 360, rest: 45, cue: "Préparation articulaire." },
-      { name: "Pompes Déclinées Poignées", muscle: "Pectoraux & Triceps", equip: "Poignées", ytQuery: "decline push ups on push up bars", type: "reps", sets: 4, target: "10 à 14 reps", rest: 75, cue: "Pieds surélevés." },
-      { name: "Pike Push-Ups + Pause 2s", muscle: "Épaules", equip: "Poignées", ytQuery: "paused pike push ups", type: "reps", sets: 3, target: "8 à 10 reps", rest: 75, cue: "Pause 2s en bas." },
-      { name: "Pont Fessier + Abduction", muscle: "Fessiers", equip: "Tapis", ytQuery: "glute bridge abduction", type: "reps", sets: 4, target: "15 reps", rest: 60, cue: "Genoux vers l'extérieur." },
-      { name: "Gainage Latéral Dynamique", muscle: "Gainage & Abdos", equip: "Tapis", ytQuery: "side plank hip dips forearm", type: "reps", sets: 3, target: "12 reps / côté", rest: 45, cue: "Montées/descentes lentes." }
+      { name: "Rowing unilatéral (1x15 kg) + Pause 2s", muscle: "Dos", equip: "Haltère 15 kg", ytQuery: "single arm dumbbell row chair support", type: "reps", sets: 4, target: "12 à 15 reps / bras", rest: 60, cue: "Bloquez 2s en haut de chaque tirage." },
+      { name: "Développé serré au sol (2x8 kg)", muscle: "Pectoraux & Triceps", equip: "Haltères 2x8 kg", ytQuery: "dumbbell floor crush press", type: "reps", sets: 4, target: "12 à 15 reps", rest: 60, cue: "Pressez les haltères l'un contre l'autre." },
+      { name: "Curl biceps (2x8 kg) + Élastique", muscle: "Bras (Biceps / Triceps)", equip: "Haltères 2x8 kg", ytQuery: "dumbbell bicep curl proper form", type: "reps", sets: 3, target: "12 à 15 reps", rest: 45, cue: "Contrôle total sur la descente." },
+      { name: "Rotation buste debout (Woodchopper élastique porte)", muscle: "Gainage & Abdos", equip: "Élastique + Porte", ytQuery: "resistance band woodchopper door anchor", type: "reps", sets: 3, target: "15 reps / côté", rest: 45, cue: "Travail profond des obliques debout." }
     ]
   ]
 ];
@@ -884,7 +1350,7 @@ let audioCtx = null;
 let editingNewEx = false;
 let editingBenchId = null;
 let activeRecipeFilter = 'all';
-let activeMuscleFilter = 'Fessiers';
+let activeMuscleFilter = 'Pectoraux & Triceps';
 
 let state = {
   block: 0,
@@ -980,7 +1446,7 @@ function getSessionList() { return state.program[state.block][state.session]; }
 function getCurrentEx() {
   const list = getSessionList();
   if (!list.length) {
-    list.push({ name: "Exercice libre", muscle: "Gainage & Abdos", equip: "Tapis", ytQuery: "warmup stretch", type: "time", sets: 1, duration: 60, rest: 30, cue: "Ajoutez ou modifiez un exercice." });
+    list.push({ name: "Développé couché au sol (2x8 kg)", muscle: "Pectoraux & Triceps", equip: "Haltères 2x8 kg", ytQuery: "dumbbell floor press", type: "reps", sets: 3, target: "10 à 12 reps", rest: 60, cue: "Ajoutez ou modifiez un exercice." });
   }
   if (state.exIndex >= list.length) state.exIndex = 0;
   return list[state.exIndex];
@@ -1044,7 +1510,7 @@ function loadExercise() {
   document.getElementById('ex-counter').textContent = `Exercice ${state.exIndex + 1} / ${list.length}`;
   document.getElementById('ex-name').textContent = ex.name;
   document.getElementById('ex-cue').textContent = ex.cue || '';
-  document.getElementById('anim-equip').textContent = ex.equip || 'Tapis';
+  document.getElementById('anim-equip').textContent = ex.equip || 'Haltères';
   document.getElementById('anim-muscle').textContent = ex.muscle || 'Full Body';
   document.getElementById('yt-link').href = ytSearch(ex.ytQuery || ex.name);
   if (ex.type === 'time') {
@@ -1128,7 +1594,7 @@ function closeModal(id) { document.getElementById(id).classList.remove('open'); 
 
 function openAlternativesModal() {
   const ex = getCurrentEx();
-  activeMuscleFilter = MUSCLE_GROUPS.includes(ex.muscle) ? ex.muscle : 'Fessiers';
+  activeMuscleFilter = MUSCLE_GROUPS.includes(ex.muscle) ? ex.muscle : 'Pectoraux & Triceps';
   document.getElementById('alt-subtitle').textContent = `Exercice actuel : ${ex.name} (${activeMuscleFilter})`;
   renderMusclePills();
   renderAlternativesList();
@@ -1166,8 +1632,8 @@ function renderAlternativesList() {
         <div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">${item.cue}</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:5px;">
-        <button class="btn btn-primary btn-sm" onclick="replaceWithAlternative()">Remplacer</button>
-        <button class="btn btn-secondary btn-sm" onclick="addAlternativeToSession()">+ Ajouter</button>
+        <button class="btn btn-primary btn-sm">Remplacer</button>
+        <button class="btn btn-secondary btn-sm">+ Ajouter</button>
       </div>
     `;
     const [repBtn, addBtn] = row.querySelectorAll('button');
@@ -1197,7 +1663,7 @@ async function applyAlternative(item, append) {
   } else {
     list[state.exIndex] = entry;
   }
-  await DBStore.set('t90_program', state.program);
+  await DBStore.set('t90_program_v2', state.program);
   closeModal('modal-alt');
   loadExercise();
 }
@@ -1209,9 +1675,9 @@ function toggleEditorType() {
 }
 
 function fillEditorFields(ex) {
-  document.getElementById('ed-muscle').value = MUSCLE_GROUPS.includes(ex.muscle) ? ex.muscle : 'Fessiers';
+  document.getElementById('ed-muscle').value = MUSCLE_GROUPS.includes(ex.muscle) ? ex.muscle : 'Pectoraux & Triceps';
   document.getElementById('ed-name').value = ex.name || '';
-  document.getElementById('ed-equip').value = ex.equip || 'Tapis';
+  document.getElementById('ed-equip').value = ex.equip || 'Haltères 2x8 kg';
   document.getElementById('ed-type').value = ex.type || 'reps';
   document.getElementById('ed-sets').value = ex.sets || 3;
   document.getElementById('ed-rest').value = ex.rest || 60;
@@ -1225,7 +1691,7 @@ function fillEditorFields(ex) {
 function openExEditor(isNew) {
   editingNewEx = isNew;
   document.getElementById('modal-ex-title').textContent = isNew ? 'Ajouter un exercice' : "Modifier l'exercice";
-  fillEditorFields(isNew ? { name: '', muscle: 'Fessiers', equip: 'Tapis', type: 'reps', sets: 3, rest: 60, target: '12 reps', cue: '' } : getCurrentEx());
+  fillEditorFields(isNew ? { name: '', muscle: 'Pectoraux & Triceps', equip: 'Haltères 2x8 kg', type: 'reps', sets: 3, rest: 60, target: '12 reps', cue: '' } : getCurrentEx());
   document.getElementById('modal-ex').classList.add('open');
 }
 
@@ -1233,7 +1699,7 @@ async function saveExerciseEditor() {
   const newEx = {
     muscle: document.getElementById('ed-muscle').value,
     name: document.getElementById('ed-name').value.trim() || 'Exercice',
-    equip: document.getElementById('ed-equip').value.trim() || 'Tapis',
+    equip: document.getElementById('ed-equip').value.trim() || 'Haltères',
     type: document.getElementById('ed-type').value,
     sets: Math.max(1, parseInt(document.getElementById('ed-sets').value, 10) || 3),
     rest: Math.max(10, parseInt(document.getElementById('ed-rest').value, 10) || 60),
@@ -1245,7 +1711,7 @@ async function saveExerciseEditor() {
   const list = getSessionList();
   if (editingNewEx) { list.push(newEx); state.exIndex = list.length - 1; }
   else { list[state.exIndex] = newEx; }
-  await DBStore.set('t90_program', state.program);
+  await DBStore.set('t90_program_v2', state.program);
   closeModal('modal-ex');
   loadExercise();
 }
@@ -1255,7 +1721,7 @@ async function deleteCurrentExercise() {
   if (list.length <= 1) { alert('Gardez au moins 1 exercice dans la séance.'); return; }
   list.splice(state.exIndex, 1);
   if (state.exIndex >= list.length) state.exIndex = list.length - 1;
-  await DBStore.set('t90_program', state.program);
+  await DBStore.set('t90_program_v2', state.program);
   loadExercise();
 }
 
@@ -1263,7 +1729,7 @@ async function resetProgramDefaults() {
   if (!confirm('Réinitialiser toutes les séances aux valeurs par défaut ?')) return;
   state.program = JSON.parse(JSON.stringify(DEFAULT_PROGRAM));
   state.exIndex = 0;
-  await DBStore.set('t90_program', state.program);
+  await DBStore.set('t90_program_v2', state.program);
   loadExercise();
   document.getElementById('backup-status').textContent = 'Séances réinitialisées.';
 }
@@ -1317,21 +1783,21 @@ async function saveBenchmarkEditor() {
   bench.unit = document.getElementById('bm-unit').value.trim() || 'reps';
   bench.goal = document.getElementById('bm-goal').value.trim();
   bench.desc = document.getElementById('bm-desc').value.trim();
-  await DBStore.set('t90_benchmarks', state.benchmarks);
+  await DBStore.set('t90_benchmarks_v2', state.benchmarks);
   closeModal('modal-bench');
   renderTests();
 }
 
 async function resetBenchmarkDefaults() {
   state.benchmarks = JSON.parse(JSON.stringify(DEFAULT_BENCHMARKS));
-  await DBStore.set('t90_benchmarks', state.benchmarks);
+  await DBStore.set('t90_benchmarks_v2', state.benchmarks);
   renderTests();
 }
 
 async function saveTestScore(benchId, milestone, val) {
   if (!state.testScores[benchId]) state.testScores[benchId] = {};
   state.testScores[benchId][milestone] = val;
-  await DBStore.set('t90_tests', state.testScores);
+  await DBStore.set('t90_tests_v2', state.testScores);
   const badge = document.getElementById(`delta-${benchId}`);
   const bench = state.benchmarks.find(b => b.id === benchId);
   if (badge && bench) {
@@ -1427,13 +1893,15 @@ function exportBackupFile() {
     tests: state.testScores,
     benchmarks: state.benchmarks,
     program: state.program,
+    customFoods,
+    nutritionState,
     exportedAt: new Date().toISOString()
   }, null, 2);
   const blob = new Blob([payload], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `t90-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `t90-halteres-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
   document.getElementById('backup-status').textContent = 'Fichier JSON téléchargé.';
@@ -1447,12 +1915,19 @@ function importBackupFile(inputEl) {
     try {
       const parsed = JSON.parse(String(reader.result));
       if (Array.isArray(parsed.days)) { state.completedDays = parsed.days; await DBStore.set('t90_days', state.completedDays); }
-      if (parsed.tests && typeof parsed.tests === 'object') { state.testScores = parsed.tests; await DBStore.set('t90_tests', state.testScores); }
-      if (Array.isArray(parsed.benchmarks)) { state.benchmarks = parsed.benchmarks; await DBStore.set('t90_benchmarks', state.benchmarks); }
-      if (Array.isArray(parsed.program)) { state.program = parsed.program; await DBStore.set('t90_program', state.program); }
+      if (parsed.tests && typeof parsed.tests === 'object') { state.testScores = parsed.tests; await DBStore.set('t90_tests_v2', state.testScores); }
+      if (Array.isArray(parsed.benchmarks)) { state.benchmarks = parsed.benchmarks; await DBStore.set('t90_benchmarks_v2', state.benchmarks); }
+      if (Array.isArray(parsed.program)) { state.program = parsed.program; await DBStore.set('t90_program_v2', state.program); }
+      if (Array.isArray(parsed.customFoods)) { customFoods = parsed.customFoods; await DBStore.set('t90_custom_foods', customFoods); }
+      if (parsed.nutritionState && typeof parsed.nutritionState === 'object') {
+        nutritionState = { dailyGoal: 2600, draft: [], meals: [], ...parsed.nutritionState };
+        await DBStore.set('t90_nutrition_log', nutritionState);
+      }
       loadExercise();
       renderCalendar(1, null);
       renderTests();
+      populateFoodSelect();
+      renderNutritionTracker();
       document.getElementById('backup-status').textContent = 'Sauvegarde restaurée.';
     } catch (e) { alert('Fichier JSON invalide.'); }
     inputEl.value = '';
@@ -1463,13 +1938,17 @@ function importBackupFile(inputEl) {
 async function initApp() {
   if (navigator.storage && navigator.storage.persist) { try { await navigator.storage.persist(); } catch (e) {} }
   state.completedDays = await DBStore.get('t90_days', []);
-  state.testScores = await DBStore.get('t90_tests', {});
-  state.benchmarks = await DBStore.get('t90_benchmarks', JSON.parse(JSON.stringify(DEFAULT_BENCHMARKS)));
-  state.program = await DBStore.get('t90_program', JSON.parse(JSON.stringify(DEFAULT_PROGRAM)));
+  state.testScores = await DBStore.get('t90_tests_v2', {});
+  state.benchmarks = await DBStore.get('t90_benchmarks_v2', JSON.parse(JSON.stringify(DEFAULT_BENCHMARKS)));
+  state.program = await DBStore.get('t90_program_v2', JSON.parse(JSON.stringify(DEFAULT_PROGRAM)));
+  customFoods = await DBStore.get('t90_custom_foods', []);
+  nutritionState = await DBStore.get('t90_nutrition_log', { dailyGoal: 2600, draft: [], meals: [] });
   loadExercise();
   renderCalendar(1, null);
   renderTests();
   renderRecipes();
+  populateFoodSelect();
+  renderNutritionTracker();
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
   }
